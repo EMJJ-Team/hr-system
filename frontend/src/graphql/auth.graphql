@@ -1,0 +1,32 @@
+mutation SignUp($name: String!, $email: String!, $password: String!) {
+  signUp(name: $name, email: $email, password: $password) {
+    token
+    user {
+      id
+      name
+      email
+      createdAt
+    }
+  }
+}
+
+mutation Login($email: String!, $password: String!) {
+  login(email: $email, password: $password) {
+    token
+    user {
+      id
+      name
+      email
+      createdAt
+    }
+  }
+}
+
+query Me {
+  me {
+    id
+    name
+    email
+    createdAt
+  }
+}

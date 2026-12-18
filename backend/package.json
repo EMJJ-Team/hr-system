@@ -4,12 +4,14 @@
   "private": true,
   "scripts": {
     "dev": "next dev -p 4000",
+    "predev": "graphql-codegen --config ./codegen.yml",
     "build": "next build",
     "start": "next start -p 4000",
     "lint": "eslint",
     "codegen": "graphql-codegen"
   },
   "dependencies": {
+    "@apollo/client-integration-nextjs": "^0.14.5",
     "@apollo/server": "^5.5.4",
     "@as-integrations/next": "^4.1.0",
     "bcryptjs": "^3.0.3",

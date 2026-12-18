@@ -1,3 +1,4 @@
-import { typeDefs as userTypeDefs } from "./user.schema";
+import {  userTypeDefs } from "./user.schema";
+import { departmentTypeDefs } from "./department.schema";
 
-export const typeDefs = [userTypeDefs];
+export const typeDefs = [userTypeDefs, departmentTypeDefs];

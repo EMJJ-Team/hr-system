@@ -2,34 +2,23 @@ import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import type { NextRequest } from "next/server";
 
-const JWT_SECRET = process.env.JWT_SECRET ?? "dev-secret-change-me";
-const JWT_EXPIRES_IN = "7d";
+const JWT_SECRET = process.env.JWT_SECRET!;
 
-export async function hashPassword(password: string) {
-  return bcrypt.hash(password, 10);
-}
+export const hashPassword = (password: string) => bcrypt.hash(password, 10);
 
-export async function comparePassword(password: string, hash: string) {
-  return bcrypt.compare(password, hash);
-}
+export const comparePassword = (password: string, hashed: string) =>
+  bcrypt.compare(password, hashed);
 
-export function signToken(userId: string) {
-  return jwt.sign({ userId }, JWT_SECRET, { expiresIn: JWT_EXPIRES_IN });
-}
+export const signToken = (userId: string) =>
+  jwt.sign({ userId }, JWT_SECRET, { expiresIn: "7d" });
 
-export function verifyToken(token: string): { userId: string } | null {
+export const getUserIdFromRequest = (req: NextRequest): string | null => {
+  const header = req.headers.get("authorization");
+  if (!header?.startsWith("Bearer ")) return null;
   try {
-    const payload = jwt.verify(token, JWT_SECRET) as { userId: string };
-    return payload;
+    const payload = jwt.verify(header.slice(7), JWT_SECRET) as { userId: string };
+    return payload.userId;
   } catch {
     return null;
   }
-}
-
-export function getUserIdFromRequest(req: NextRequest): string | null {
-  const header = req.headers.get("authorization") ?? "";
-  const match = header.match(/^Bearer\s+(.+)$/i);
-  if (!match) return null;
-  const payload = verifyToken(match[1]);
-  return payload?.userId ?? null;
-}
+};

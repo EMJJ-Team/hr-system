@@ -3,9 +3,8 @@
 import Link from "next/link";
 import { FormEvent, useState } from "react";
 import { useRouter } from "next/navigation";
-import { useLoginMutation } from "@/generated";
+import { toast } from "react-toastify";
 import { useAuth } from "@/providers/auth-provider";
-import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -18,24 +17,26 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
+function getErrorMessage(error: unknown) {
+  if (error instanceof Error && error.message) return error.message;
+  return "Нэвтрэхэд алдаа гарлаа. Дахин оролдоно уу.";
+}
+
 export default function LoginPage() {
   const router = useRouter();
-  const { loginWithToken } = useAuth();
+  const { login, loading } = useAuth();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [login, { loading, error }] = useLoginMutation();
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
+
     try {
-      const { data } = await login({
-        variables: { email: email.trim(), password },
-      });
-      if (!data?.login.token) return;
-      loginWithToken(data.login.token);
+      const user = await login(email.trim(), password);
+      toast.success(`Тавтай морил, ${user.name}!`);
       router.push("/dashboard");
-    } catch {
-      // Apollo error surface via `error`
+    } catch (error) {
+      toast.error(getErrorMessage(error));
     }
   }
 
@@ -72,11 +73,6 @@ export default function LoginPage() {
                 autoComplete="current-password"
               />
             </div>
-            {error && (
-              <Alert variant="destructive">
-                <AlertDescription>{error.message}</AlertDescription>
-              </Alert>
-            )}
             <Button type="submit" disabled={loading} className="w-full">
               {loading ? "Signing in…" : "Login"}
             </Button>
@@ -92,4 +88,3 @@ export default function LoginPage() {
     </main>
   );
 }
-

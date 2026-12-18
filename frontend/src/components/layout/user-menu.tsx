@@ -1,9 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useApolloClient } from "@apollo/client";
 import { LogOut, UserRound } from "lucide-react";
-import { useMeQuery } from "@/generated";
 import { useAuth } from "@/providers/auth-provider";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import {
@@ -16,14 +14,12 @@ import {
 
 export function UserMenu() {
   const router = useRouter();
-  const client = useApolloClient();
-  const { logout } = useAuth();
-  const { data } = useMeQuery();
-  const me = data?.me;
+  const { user: me, logout } = useAuth();
 
   const initials = me?.name
     ? me.name
         .split(" ")
+        .filter(Boolean)
         .map((p) => p[0])
         .join("")
         .slice(0, 2)
@@ -31,8 +27,7 @@ export function UserMenu() {
     : "?";
 
   async function onLogout() {
-    logout();
-    await client.clearStore();
+    await logout();
     router.push("/login");
   }
 

@@ -1,8 +1,8 @@
 "use client";
 
-import { FormEvent, useEffect, useMemo, useState } from "react";
+import { FormEvent, useMemo, useState } from "react";
 import { Camera, Mail, Shield, Building2, Briefcase, Phone, UserRound } from "lucide-react";
-import { useMeQuery } from "@/generated";
+import { useAuth, type AuthUser } from "@/providers/auth-provider";
 import { mockDepartments } from "@/lib/mock-departments";
 import { mockRoles } from "@/lib/mock-roles";
 import {
@@ -40,25 +40,32 @@ function formatJoined(value?: string | null) {
 }
 
 export function ProfileView() {
-  const { data, loading, error } = useMeQuery();
-  const me = data?.me;
+  const { user: me, ready } = useAuth();
 
-  const [extras, setExtras] = useState<ProfileExtras>({
-    phone: "",
-    position: "",
-    departmentId: "",
-    roleId: "",
-    bio: "",
-  });
+  if (!ready) {
+    return (
+      <div className="flex min-h-[40vh] items-center justify-center text-sm text-muted-foreground">
+        Профайл ачаалж байна…
+      </div>
+    );
+  }
+
+  if (!me) {
+    return (
+      <Alert variant="destructive">
+        <AlertDescription>Профайл олдсонгүй. Дахин нэвтэрнэ үү.</AlertDescription>
+      </Alert>
+    );
+  }
+
+  // key: хэрэглэгч солигдвол форм шинээр эхэлж, тухайн хэрэглэгчийн мэдээллийг уншина
+  return <ProfileForm key={me.id} me={me} />;
+}
+
+function ProfileForm({ me }: { me: AuthUser }) {
+  const [extras, setExtras] = useState<ProfileExtras>(() => loadProfileExtras(me.id));
   const [saved, setSaved] = useState(false);
   const [dirty, setDirty] = useState(false);
-
-  useEffect(() => {
-    if (!me?.id) return;
-    setExtras(loadProfileExtras(me.id));
-    setDirty(false);
-    setSaved(false);
-  }, [me?.id]);
 
   const department = useMemo(
     () => mockDepartments.find((d) => d.id === extras.departmentId),
@@ -69,9 +76,10 @@ export function ProfileView() {
     [extras.roleId]
   );
 
-  const initials = me?.name
+  const initials = me.name
     ? me.name
         .split(" ")
+        .filter(Boolean)
         .map((p) => p[0])
         .join("")
         .slice(0, 2)
@@ -86,28 +94,9 @@ export function ProfileView() {
 
   function onSave(e: FormEvent) {
     e.preventDefault();
-    if (!me?.id) return;
     saveProfileExtras(me.id, extras);
     setDirty(false);
     setSaved(true);
-  }
-
-  if (loading) {
-    return (
-      <div className="flex min-h-[40vh] items-center justify-center text-sm text-muted-foreground">
-        Профайл ачаалж байна…
-      </div>
-    );
-  }
-
-  if (error || !me) {
-    return (
-      <Alert variant="destructive">
-        <AlertDescription>
-          {error?.message ?? "Профайл олдсонгүй. Дахин нэвтэрнэ үү."}
-        </AlertDescription>
-      </Alert>
-    );
   }
 
   return (

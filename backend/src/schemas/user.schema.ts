@@ -1,9 +1,30 @@
-export const typeDefs = /* GraphQL */ `
+import { gql } from "graphql-tag";
+
+export const userTypeDefs = gql`
+
+  scalar Date
+
   type User {
     id: ID!
     name: String!
     email: String!
-    createdAt: String!
+    departmentId: ID
+    department: Department
+    createdAt: Date!
+  }
+
+  input CreateUserInput {
+    name: String!
+    email: String!
+    password: String!
+    departmentId: ID
+  }
+  
+  input UpdateUserInput {
+    name: String
+    email: String
+    password: String
+    departmentId: ID
   }
 
   type AuthPayload {
@@ -12,15 +33,14 @@ export const typeDefs = /* GraphQL */ `
   }
 
   type Query {
-    me: User
-    users: [User!]!
-    user(id: ID!): User
-    searchUsers(keyword: String!): [User!]!
+    getUsers: [User!]!
+    getUserById(userId: ID!): User!
   }
 
   type Mutation {
     signUp(name: String!, email: String!, password: String!): AuthPayload!
     login(email: String!, password: String!): AuthPayload!
-    createUser(name: String!, email: String!): User!
+    createUser(input: CreateUserInput!): User!
+    assignUserDepartment(userId: ID!, departmentId: ID): User!
   }
 `;

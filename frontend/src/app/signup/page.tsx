@@ -3,9 +3,8 @@
 import Link from "next/link";
 import { FormEvent, useState } from "react";
 import { useRouter } from "next/navigation";
-import { useSignUpMutation } from "@/generated";
+import { toast } from "react-toastify";
 import { useAuth } from "@/providers/auth-provider";
-import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -18,29 +17,32 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
+function getErrorMessage(error: unknown) {
+  if (error instanceof Error && error.message) return error.message;
+  return "Бүртгэл үүсгэхэд алдаа гарлаа. Дахин оролдоно уу.";
+}
+
 export default function SignUpPage() {
   const router = useRouter();
-  const { loginWithToken } = useAuth();
+  const { signUp, loading } = useAuth();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [signUp, { loading, error }] = useSignUpMutation();
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
+
+    if (password.length < 6) {
+      toast.error("Нууц үг дор хаяж 6 тэмдэгттэй байх ёстой");
+      return;
+    }
+
     try {
-      const { data } = await signUp({
-        variables: {
-          name: name.trim(),
-          email: email.trim(),
-          password,
-        },
-      });
-      if (!data?.signUp.token) return;
-      loginWithToken(data.signUp.token);
+      const user = await signUp(name.trim(), email.trim(), password);
+      toast.success(`Тавтай морил, ${user.name}!`);
       router.push("/dashboard");
-    } catch {
-      // Apollo error surface via `error`
+    } catch (error) {
+      toast.error(getErrorMessage(error));
     }
   }
 
@@ -89,11 +91,6 @@ export default function SignUpPage() {
                 autoComplete="new-password"
               />
             </div>
-            {error && (
-              <Alert variant="destructive">
-                <AlertDescription>{error.message}</AlertDescription>
-              </Alert>
-            )}
             <Button type="submit" disabled={loading} className="w-full">
               {loading ? "Creating…" : "Create account"}
             </Button>
@@ -109,4 +106,3 @@ export default function SignUpPage() {
     </main>
   );
 }
-

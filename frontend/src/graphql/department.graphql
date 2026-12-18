@@ -1,0 +1,27 @@
+query GetDepartmentById($getDepartmentByIdId: ID!) {
+  getDepartmentById(id: $getDepartmentByIdId) {
+    id
+    name
+    description
+    createdAt
+    updatedAt
+  }
+}
+query GetDepartments {
+  getDepartments {
+    id
+    name
+    description
+    createdAt
+    updatedAt
+  }
+}
+mutation CreateDepartment($input: createDepartmentInput!) {
+  createDepartment(input: $input) {
+    id
+    name
+    description
+    createdAt
+    updatedAt
+  }
+}

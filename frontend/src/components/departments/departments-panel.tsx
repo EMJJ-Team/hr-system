@@ -1,12 +1,12 @@
 "use client";
 
-import { FormEvent, useMemo, useState } from "react";
-import { Building2, Pencil, Plus, Trash2 } from "lucide-react";
+import { FormEvent, useMemo, useState, useSyncExternalStore } from "react";
+import { Building2, CalendarDays, Plus } from "lucide-react";
+import { toast } from "react-toastify";
 import {
-  mockDepartments,
-  type Department,
-} from "@/lib/mock-departments";
-import { Badge } from "@/components/ui/badge";
+  useCreateDepartmentMutation,
+  useGetDepartmentsQuery,
+} from "@/generated";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -27,121 +27,53 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Switch } from "@/components/ui/switch";
-import { cn } from "@/lib/utils";
 
-type DepartmentFormState = {
-  name: string;
-  code: string;
-  description: string;
-  head: string;
-  parentId: string;
-  active: boolean;
-};
+const emptyForm = { name: "", description: "" };
 
-const emptyForm: DepartmentFormState = {
-  name: "",
-  code: "",
-  description: "",
-  head: "",
-  parentId: "",
-  active: true,
-};
+const noopSubscribe = () => () => {};
+// "2026-11" гэх мэт: string тул render бүрд ижил утга буцаана
+function getCurrentMonthKey() {
+  const now = new Date();
+  return `${now.getFullYear()}-${now.getMonth()}`;
+}
 
-function DepartmentFormFields({
-  form,
-  setForm,
-  departments,
-  excludeId,
-}: {
-  form: DepartmentFormState;
-  setForm: (next: DepartmentFormState) => void;
-  departments: Department[];
-  excludeId?: string;
-}) {
-  const parents = departments.filter((d) => d.id !== excludeId && !d.parentId);
+function formatDate(value?: string | null) {
+  if (!value) return "—";
+  try {
+    return new Intl.DateTimeFormat("mn-MN", {
+      day: "numeric",
+      month: "numeric",
+      year: "numeric",
+    }).format(new Date(value));
+  } catch {
+    return value;
+  }
+}
 
-  return (
-    <div className="grid gap-4">
-      <div className="grid gap-4 sm:grid-cols-2">
-        <div className="grid gap-2">
-          <Label htmlFor="dept-name">Нэр</Label>
-          <Input
-            id="dept-name"
-            value={form.name}
-            onChange={(e) => setForm({ ...form, name: e.target.value })}
-            placeholder="Жишээ: Хүний нөөцийн алба"
-            required
-          />
-        </div>
-        <div className="grid gap-2">
-          <Label htmlFor="dept-code">Код</Label>
-          <Input
-            id="dept-code"
-            value={form.code}
-            onChange={(e) =>
-              setForm({ ...form, code: e.target.value.toUpperCase() })
-            }
-            placeholder="HR"
-            required
-          />
-        </div>
-      </div>
-      <div className="grid gap-4 sm:grid-cols-2">
-        <div className="grid gap-2">
-          <Label htmlFor="dept-head">Албаны дарга</Label>
-          <Input
-            id="dept-head"
-            value={form.head}
-            onChange={(e) => setForm({ ...form, head: e.target.value })}
-            placeholder="Нэр"
-          />
-        </div>
-        <div className="grid gap-2">
-          <Label htmlFor="dept-parent">Дээд алба</Label>
-          <select
-            id="dept-parent"
-            value={form.parentId}
-            onChange={(e) => setForm({ ...form, parentId: e.target.value })}
-            className="flex h-9 w-full rounded-lg border border-input bg-transparent px-3 text-sm outline-none"
-          >
-            <option value="">Байхгүй</option>
-            {parents.map((d) => (
-              <option key={d.id} value={d.id}>
-                {d.name}
-              </option>
-            ))}
-          </select>
-        </div>
-      </div>
-      <div className="grid gap-2">
-        <Label htmlFor="dept-desc">Тайлбар</Label>
-        <Textarea
-          id="dept-desc"
-          value={form.description}
-          onChange={(e) => setForm({ ...form, description: e.target.value })}
-          placeholder="Алба/хэлтсийн зориулалт…"
-          rows={3}
-        />
-      </div>
-      <label className="flex items-center justify-between gap-3 rounded-xl border border-border px-3 py-2.5 text-sm">
-        <span>Идэвхтэй</span>
-        <Switch
-          checked={form.active}
-          onCheckedChange={(checked) => setForm({ ...form, active: checked })}
-        />
-      </label>
-    </div>
-  );
+function getErrorMessage(error: unknown) {
+  if (error instanceof Error && error.message) return error.message;
+  return "Алдаа гарлаа. Дахин оролдоно уу.";
 }
 
 export function DepartmentsPanel() {
-  const [departments, setDepartments] = useState<Department[]>(mockDepartments);
+  const { data, loading, error } = useGetDepartmentsQuery();
+  const [createDepartment, { loading: creating }] = useCreateDepartmentMutation({
+    refetchQueries: ["GetDepartments"],
+    awaitRefetchQueries: true,
+  });
+
+  const departments = useMemo(() => data?.getDepartments ?? [], [data]);
+
   const [query, setQuery] = useState("");
-  const [createOpen, setCreateOpen] = useState(false);
-  const [editOpen, setEditOpen] = useState(false);
-  const [editing, setEditing] = useState<Department | null>(null);
-  const [form, setForm] = useState<DepartmentFormState>(emptyForm);
+  const [open, setOpen] = useState(false);
+  const [form, setForm] = useState(emptyForm);
+
+  // Сервер/prerender дээр null, browser дээр одоогийн сар
+  const currentMonth = useSyncExternalStore(
+    noopSubscribe,
+    getCurrentMonthKey,
+    () => null
+  );
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -149,82 +81,37 @@ export function DepartmentsPanel() {
     return departments.filter(
       (d) =>
         d.name.toLowerCase().includes(q) ||
-        d.code.toLowerCase().includes(q) ||
-        d.head.toLowerCase().includes(q)
+        d.description.toLowerCase().includes(q)
     );
   }, [departments, query]);
 
-  function parentName(parentId?: string | null) {
-    if (!parentId) return null;
-    return departments.find((d) => d.id === parentId)?.name ?? null;
-  }
+  const thisMonthCount = useMemo(() => {
+    if (!currentMonth) return null;
+    return departments.filter((d) => {
+      const created = new Date(d.createdAt);
+      return `${created.getFullYear()}-${created.getMonth()}` === currentMonth;
+    }).length;
+  }, [departments, currentMonth]);
 
-  function openCreate() {
-    setForm(emptyForm);
-    setCreateOpen(true);
-  }
-
-  function openEdit(dept: Department) {
-    setEditing(dept);
-    setForm({
-      name: dept.name,
-      code: dept.code,
-      description: dept.description,
-      head: dept.head,
-      parentId: dept.parentId ?? "",
-      active: dept.active,
-    });
-    setEditOpen(true);
-  }
-
-  function onCreate(e: FormEvent) {
+  async function onCreate(e: FormEvent) {
     e.preventDefault();
-    if (!form.name.trim() || !form.code.trim()) return;
-    const item: Department = {
-      id: `dept-${Date.now()}`,
-      name: form.name.trim(),
-      code: form.code.trim().toUpperCase(),
-      description: form.description.trim(),
-      head: form.head.trim() || "—",
-      employeeCount: 0,
-      parentId: form.parentId || null,
-      active: form.active,
-    };
-    setDepartments((prev) => [item, ...prev]);
-    setCreateOpen(false);
-    setForm(emptyForm);
-  }
+    const name = form.name.trim();
+    const description = form.description.trim();
 
-  function onUpdate(e: FormEvent) {
-    e.preventDefault();
-    if (!editing || !form.name.trim() || !form.code.trim()) return;
-    setDepartments((prev) =>
-      prev.map((d) =>
-        d.id === editing.id
-          ? {
-              ...d,
-              name: form.name.trim(),
-              code: form.code.trim().toUpperCase(),
-              description: form.description.trim(),
-              head: form.head.trim() || "—",
-              parentId: form.parentId || null,
-              active: form.active,
-            }
-          : d
-      )
-    );
-    setEditOpen(false);
-    setEditing(null);
-  }
+    if (!name || !description) {
+      toast.error("Нэр болон тайлбарыг бөглөнө үү");
+      return;
+    }
 
-  function onDelete(dept: Department) {
-    const hasChildren = departments.some((d) => d.parentId === dept.id);
-    if (hasChildren) return;
-    setDepartments((prev) => prev.filter((d) => d.id !== dept.id));
+    try {
+      await createDepartment({ variables: { input: { name, description } } });
+      toast.success("Алба үүслээ");
+      setForm(emptyForm);
+      setOpen(false);
+    } catch (err) {
+      toast.error(getErrorMessage(err));
+    }
   }
-
-  const activeCount = departments.filter((d) => d.active).length;
-  const totalEmployees = departments.reduce((sum, d) => sum + d.employeeCount, 0);
 
   return (
     <div className="mx-auto grid max-w-6xl gap-6">
@@ -243,10 +130,10 @@ export function DepartmentsPanel() {
             className="sm:max-w-xs"
           />
           <Dialog
-            open={createOpen}
-            onOpenChange={(open) => {
-              setCreateOpen(open);
-              if (open) openCreate();
+            open={open}
+            onOpenChange={(next) => {
+              setOpen(next);
+              if (next) setForm(emptyForm);
             }}
           >
             <DialogTrigger render={<Button />}>
@@ -256,21 +143,37 @@ export function DepartmentsPanel() {
             <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-lg" showCloseButton>
               <DialogHeader>
                 <DialogTitle>Шинэ алба / хэлтэс</DialogTitle>
-                <DialogDescription>
-                  Нэр, код, дээд алба болон даргыг оруулна уу
-                </DialogDescription>
+                <DialogDescription>Нэр болон тайлбарыг оруулна уу</DialogDescription>
               </DialogHeader>
               <form onSubmit={onCreate} className="grid gap-4">
-                <DepartmentFormFields
-                  form={form}
-                  setForm={setForm}
-                  departments={departments}
-                />
+                <div className="grid gap-2">
+                  <Label htmlFor="dept-name">Нэр</Label>
+                  <Input
+                    id="dept-name"
+                    value={form.name}
+                    onChange={(e) => setForm({ ...form, name: e.target.value })}
+                    placeholder="Жишээ: Хүний нөөцийн алба"
+                    required
+                  />
+                </div>
+                <div className="grid gap-2">
+                  <Label htmlFor="dept-desc">Тайлбар</Label>
+                  <Textarea
+                    id="dept-desc"
+                    value={form.description}
+                    onChange={(e) => setForm({ ...form, description: e.target.value })}
+                    placeholder="Алба/хэлтсийн зориулалт…"
+                    rows={3}
+                    required
+                  />
+                </div>
                 <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
                   <DialogClose render={<Button type="button" variant="outline" />}>
                     Болих
                   </DialogClose>
-                  <Button type="submit">Үүсгэх</Button>
+                  <Button type="submit" disabled={creating}>
+                    {creating ? "Үүсгэж байна…" : "Үүсгэх"}
+                  </Button>
                 </div>
               </form>
             </DialogContent>
@@ -278,23 +181,19 @@ export function DepartmentsPanel() {
         </div>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div className="grid gap-4 sm:grid-cols-2">
         <Card>
           <CardHeader className="pb-2">
             <CardDescription>Нийт алба</CardDescription>
-            <CardTitle className="text-2xl">{departments.length}</CardTitle>
+            <CardTitle className="text-2xl">{loading ? "…" : departments.length}</CardTitle>
           </CardHeader>
         </Card>
         <Card>
           <CardHeader className="pb-2">
-            <CardDescription>Идэвхтэй</CardDescription>
-            <CardTitle className="text-2xl">{activeCount}</CardTitle>
-          </CardHeader>
-        </Card>
-        <Card>
-          <CardHeader className="pb-2">
-            <CardDescription>Нийт ажилтан</CardDescription>
-            <CardTitle className="text-2xl">{totalEmployees}</CardTitle>
+            <CardDescription>Энэ сард нэмэгдсэн</CardDescription>
+            <CardTitle className="text-2xl">
+              {loading || thisMonthCount === null ? "…" : thisMonthCount}
+            </CardTitle>
           </CardHeader>
         </Card>
       </div>
@@ -308,64 +207,30 @@ export function DepartmentsPanel() {
         </CardHeader>
         <CardContent className="p-0">
           <ul className="divide-y divide-border">
-            {filtered.map((dept) => {
-              const parent = parentName(dept.parentId);
-              const hasChildren = departments.some((d) => d.parentId === dept.id);
-              return (
-                <li
-                  key={dept.id}
-                  className="flex flex-col gap-3 px-6 py-4 sm:flex-row sm:items-start sm:justify-between"
-                >
-                  <div className="min-w-0 space-y-2">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <p className="font-medium text-foreground">{dept.name}</p>
-                      <Badge variant="outline">{dept.code}</Badge>
-                      <Badge
-                        variant={dept.active ? "secondary" : "outline"}
-                        className={cn(
-                          "font-normal",
-                          !dept.active && "text-muted-foreground"
-                        )}
-                      >
-                        {dept.active ? "Идэвхтэй" : "Идэвхгүй"}
-                      </Badge>
-                      {parent ? (
-                        <span className="text-xs text-muted-foreground">
-                          Дээд: {parent}
-                        </span>
-                      ) : null}
-                    </div>
-                    <p className="text-sm text-muted-foreground">{dept.description}</p>
-                    <p className="text-xs text-muted-foreground">
-                      Дарга: {dept.head} · {dept.employeeCount} ажилтан
-                    </p>
-                  </div>
-                  <div className="flex shrink-0 gap-2">
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="sm"
-                      onClick={() => openEdit(dept)}
-                    >
-                      <Pencil className="size-3.5" />
-                      Засах
-                    </Button>
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="sm"
-                      disabled={hasChildren}
-                      onClick={() => onDelete(dept)}
-                      className={cn(hasChildren && "opacity-50")}
-                    >
-                      <Trash2 className="size-3.5" />
-                      Устгах
-                    </Button>
-                  </div>
-                </li>
-              );
-            })}
-            {filtered.length === 0 ? (
+            {loading ? (
+              <li className="px-6 py-10 text-center text-sm text-muted-foreground">
+                Ачаалж байна…
+              </li>
+            ) : null}
+
+            {error ? (
+              <li className="px-6 py-10 text-center text-sm text-destructive">
+                {error.message}
+              </li>
+            ) : null}
+
+            {filtered.map((dept) => (
+              <li key={dept.id} className="flex flex-col gap-2 px-6 py-4">
+                <p className="font-medium text-foreground">{dept.name}</p>
+                <p className="text-sm text-muted-foreground">{dept.description}</p>
+                <p className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
+                  <CalendarDays className="size-3.5" />
+                  Үүсгэсэн: {formatDate(dept.createdAt)}
+                </p>
+              </li>
+            ))}
+
+            {!loading && !error && filtered.length === 0 ? (
               <li className="px-6 py-10 text-center text-sm text-muted-foreground">
                 Алба олдсонгүй
               </li>
@@ -373,29 +238,8 @@ export function DepartmentsPanel() {
           </ul>
         </CardContent>
       </Card>
-
-      <Dialog open={editOpen} onOpenChange={setEditOpen}>
-        <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-lg" showCloseButton>
-          <DialogHeader>
-            <DialogTitle>Алба засах</DialogTitle>
-            <DialogDescription>{editing?.name}</DialogDescription>
-          </DialogHeader>
-          <form onSubmit={onUpdate} className="grid gap-4">
-            <DepartmentFormFields
-              form={form}
-              setForm={setForm}
-              departments={departments}
-              excludeId={editing?.id}
-            />
-            <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-              <DialogClose render={<Button type="button" variant="outline" />}>
-                Болих
-              </DialogClose>
-              <Button type="submit">Хадгалах</Button>
-            </div>
-          </form>
-        </DialogContent>
-      </Dialog>
     </div>
   );
 }
+
+export default DepartmentsPanel;

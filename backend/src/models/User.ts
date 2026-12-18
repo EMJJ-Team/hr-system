@@ -1,25 +1,28 @@
-import mongoose, { Document, Schema } from "mongoose";
+import { model, Model, models, Schema, Types } from "mongoose";
 
-export interface IUser extends Document {
+type User = {
   name: string;
   email: string;
   password: string;
+  departmentId: Types.ObjectId | null;
   createdAt: Date;
   updatedAt: Date;
-}
+};
 
-const userSchema = new Schema<IUser>(
+const userSchema = new Schema<User>(
   {
     name: { type: String, required: true, trim: true },
     email: { type: String, required: true, unique: true, trim: true, lowercase: true },
     password: { type: String, required: true, minlength: 6, select: false },
+    departmentId: {
+      type: Schema.Types.ObjectId,
+      ref: "Department",
+      default: null,
+      index: true, // албаар нь хайхад хурдан болгоно
+    },
   },
   { timestamps: true }
 );
 
-// Hot-reload can keep an old schema without `password` — force rebuild in dev.
-if (mongoose.models.User) {
-  delete mongoose.models.User;
-}
-
-export const User = mongoose.model<IUser>("User", userSchema);
+export const User: Model<User> =
+  (models["User"] as Model<User>) || model<User>("User", userSchema);

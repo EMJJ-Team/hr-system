@@ -1,22 +1,23 @@
 "use client";
 
 import Link from "next/link";
-import { useGetUsersQuery, useMeQuery } from "@/generated";
+import { useGetUsersQuery } from "@/generated";
+import { useAuth } from "@/providers/auth-provider";
 import { DashboardCharts } from "./dashboard-charts";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 
 export function DashboardView() {
-  const { data: meData } = useMeQuery();
+  const { user } = useAuth();
   const { data: usersData, loading } = useGetUsersQuery();
-  const userCount = usersData?.users.length ?? 0;
+  const userCount = usersData?.getUsers.length ?? 0;
 
   return (
     <div className="mx-auto grid max-w-6xl gap-6">
       <div>
         <h1 className="text-2xl font-semibold tracking-tight">Хянах самбар</h1>
         <p className="text-sm text-muted-foreground">
-          Сайн байна уу{meData?.me?.name ? `, ${meData.me.name}` : ""}!
+          Сайн байна уу{user?.name ? `, ${user.name}` : ""}!
         </p>
       </div>
 
@@ -43,10 +44,10 @@ export function DashboardView() {
           </CardHeader>
           <CardContent className="space-y-3 text-sm">
             <p>
-              <span className="text-muted-foreground">Нэр:</span> {meData?.me?.name ?? "—"}
+              <span className="text-muted-foreground">Нэр:</span> {user?.name ?? "—"}
             </p>
             <p>
-              <span className="text-muted-foreground">И-мэйл:</span> {meData?.me?.email ?? "—"}
+              <span className="text-muted-foreground">И-мэйл:</span> {user?.email ?? "—"}
             </p>
             <Link href="/profile" className="inline-block">
               <Button variant="outline" size="sm">

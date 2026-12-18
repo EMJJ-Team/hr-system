@@ -1,12 +1,7 @@
-import type { Resolvers } from "@/types/generated";
-import { userQueries } from "./queries";
-import { userMutations } from "./mutations";
+import * as Query from "./queries";
+import * as  Mutation from "./mutations";
 
-export const resolvers: Resolvers = {
-  Query: {
-    ...userQueries,
-  },
-  Mutation: {
-    ...userMutations,
-  },
+export const resolvers = {
+  Query,
+  Mutation,
 };

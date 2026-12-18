@@ -1,136 +1,6 @@
 import { gql } from '@apollo/client';
 import * as Apollo from '@apollo/client';
-export type Maybe<T> = T | null;
-export type InputMaybe<T> = Maybe<T>;
 const defaultOptions = {} as const;
-/** All built-in and custom scalars, mapped to their actual values */
-export type Scalars = {
-  ID: { input: string; output: string; }
-  String: { input: string; output: string; }
-  Boolean: { input: boolean; output: boolean; }
-  Int: { input: number; output: number; }
-  Float: { input: number; output: number; }
-  Date: { input: unknown; output: unknown; }
-};
-
-export type AuthPayload = {
-  __typename?: 'AuthPayload';
-  token: Scalars['String']['output'];
-  user: User;
-};
-
-export type CreateUserInput = {
-  departmentId?: InputMaybe<Scalars['ID']['input']>;
-  email: Scalars['String']['input'];
-  name: Scalars['String']['input'];
-  password: Scalars['String']['input'];
-};
-
-export type Department = {
-  __typename?: 'Department';
-  createdAt: Scalars['Date']['output'];
-  description: Scalars['String']['output'];
-  id: Scalars['ID']['output'];
-  name: Scalars['String']['output'];
-  updatedAt: Scalars['Date']['output'];
-};
-
-export type Mutation = {
-  __typename?: 'Mutation';
-  assignUserDepartment: User;
-  createDepartment: Department;
-  createUser: User;
-  deleteDepartment: Scalars['Boolean']['output'];
-  login: AuthPayload;
-  signUp: AuthPayload;
-  updateDepartment: Department;
-};
-
-
-export type MutationAssignUserDepartmentArgs = {
-  departmentId?: InputMaybe<Scalars['ID']['input']>;
-  userId: Scalars['ID']['input'];
-};
-
-
-export type MutationCreateDepartmentArgs = {
-  input: CreateDepartmentInput;
-};
-
-
-export type MutationCreateUserArgs = {
-  input: CreateUserInput;
-};
-
-
-export type MutationDeleteDepartmentArgs = {
-  id: Scalars['ID']['input'];
-};
-
-
-export type MutationLoginArgs = {
-  email: Scalars['String']['input'];
-  password: Scalars['String']['input'];
-};
-
-
-export type MutationSignUpArgs = {
-  email: Scalars['String']['input'];
-  name: Scalars['String']['input'];
-  password: Scalars['String']['input'];
-};
-
-
-export type MutationUpdateDepartmentArgs = {
-  id: Scalars['ID']['input'];
-  input: UpdateDepartmentInput;
-};
-
-export type Query = {
-  __typename?: 'Query';
-  getDepartmentById?: Maybe<Department>;
-  getDepartments: Array<Department>;
-  getUserById: User;
-  getUsers: Array<User>;
-};
-
-
-export type QueryGetDepartmentByIdArgs = {
-  id: Scalars['ID']['input'];
-};
-
-
-export type QueryGetUserByIdArgs = {
-  userId: Scalars['ID']['input'];
-};
-
-export type UpdateUserInput = {
-  departmentId?: InputMaybe<Scalars['ID']['input']>;
-  email?: InputMaybe<Scalars['String']['input']>;
-  name?: InputMaybe<Scalars['String']['input']>;
-  password?: InputMaybe<Scalars['String']['input']>;
-};
-
-export type User = {
-  __typename?: 'User';
-  createdAt: Scalars['Date']['output'];
-  department?: Maybe<Department>;
-  departmentId?: Maybe<Scalars['ID']['output']>;
-  email: Scalars['String']['output'];
-  id: Scalars['ID']['output'];
-  name: Scalars['String']['output'];
-};
-
-export type CreateDepartmentInput = {
-  description: Scalars['String']['input'];
-  name: Scalars['String']['input'];
-};
-
-export type UpdateDepartmentInput = {
-  description?: InputMaybe<Scalars['String']['input']>;
-  name?: InputMaybe<Scalars['String']['input']>;
-};
-
 /** Internal type. DO NOT USE DIRECTLY. */
 type Exact<T extends { [key: string]: unknown }> = { [K in keyof T]: T[K] };
 /** Internal type. DO NOT USE DIRECTLY. */
@@ -152,19 +22,19 @@ export type GetDepartmentByIdQueryVariables = Exact<{
 }>;
 
 
-export type GetDepartmentByIdQuery = { getDepartmentById: { id: string, name: string, description: string, createdAt: unknown, updatedAt: unknown } | null };
+export type GetDepartmentByIdQuery = { getDepartmentById: { id: string, name: string, description: string, createdAt: string, updatedAt: string } | null };
 
 export type GetDepartmentsQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type GetDepartmentsQuery = { getDepartments: Array<{ id: string, name: string, description: string, createdAt: unknown, updatedAt: unknown }> };
+export type GetDepartmentsQuery = { getDepartments: Array<{ id: string, name: string, description: string, createdAt: string, updatedAt: string }> };
 
 export type CreateDepartmentMutationVariables = Exact<{
   input: CreateDepartmentInput;
 }>;
 
 
-export type CreateDepartmentMutation = { createDepartment: { id: string, name: string, description: string, createdAt: unknown, updatedAt: unknown } };
+export type CreateDepartmentMutation = { createDepartment: { id: string, name: string, description: string, createdAt: string, updatedAt: string } };
 
 export type SignUpMutationVariables = Exact<{
   name: string;
@@ -173,7 +43,7 @@ export type SignUpMutationVariables = Exact<{
 }>;
 
 
-export type SignUpMutation = { signUp: { token: string, user: { id: string, name: string, email: string, createdAt: unknown } } };
+export type SignUpMutation = { signUp: { token: string, user: { id: string, name: string, email: string, createdAt: string } } };
 
 export type LoginMutationVariables = Exact<{
   email: string;
@@ -181,26 +51,26 @@ export type LoginMutationVariables = Exact<{
 }>;
 
 
-export type LoginMutation = { login: { token: string, user: { id: string, name: string, email: string, createdAt: unknown } } };
+export type LoginMutation = { login: { token: string, user: { id: string, name: string, email: string, createdAt: string } } };
 
 export type CreateUserMutationVariables = Exact<{
   input: CreateUserInput;
 }>;
 
 
-export type CreateUserMutation = { createUser: { id: string, name: string, email: string, departmentId: string | null, createdAt: unknown, department: { id: string, name: string, description: string, createdAt: unknown, updatedAt: unknown } | null } };
+export type CreateUserMutation = { createUser: { id: string, name: string, email: string, departmentId: string | null, createdAt: string, department: { id: string, name: string, description: string, createdAt: string, updatedAt: string } | null } };
 
 export type GetUserByIdQueryVariables = Exact<{
   userId: string | number;
 }>;
 
 
-export type GetUserByIdQuery = { getUserById: { id: string, name: string, email: string, createdAt: unknown } };
+export type GetUserByIdQuery = { getUserById: { id: string, name: string, email: string, createdAt: string } };
 
 export type GetUsersQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type GetUsersQuery = { getUsers: Array<{ id: string, name: string, email: string, createdAt: unknown }> };
+export type GetUsersQuery = { getUsers: Array<{ id: string, name: string, email: string, createdAt: string }> };
 
 
 export const GetDepartmentByIdDocument = gql`

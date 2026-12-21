@@ -1,0 +1,107 @@
+query GetUsers {
+  getUsers {
+    id
+    name
+    email
+    departmentId
+    createdAt
+    department {
+      id
+      name
+      description
+      createdAt
+      updatedAt
+    }
+  }
+}
+
+query GetUserById($userId: ID!) {
+  getUserById(userId: $userId) {
+    id
+    name
+    email
+    departmentId
+    createdAt
+    department {
+      id
+      name
+      description
+      createdAt
+      updatedAt
+    }
+  }
+}
+
+mutation Login($email: String!, $password: String!) {
+  login(email: $email, password: $password) {
+    token
+    user {
+      id
+      name
+      email
+      departmentId
+      createdAt
+      department {
+        id
+        name
+        description
+        createdAt
+        updatedAt
+      }
+    }
+  }
+}
+
+mutation SignUp($name: String!, $email: String!, $password: String!) {
+  signUp(name: $name, email: $email, password: $password) {
+    token
+    user {
+      id
+      name
+      email
+      departmentId
+      createdAt
+      department {
+        id
+        name
+        description
+        createdAt
+        updatedAt
+      }
+    }
+  }
+}
+
+mutation CreateUser($input: CreateUserInput!) {
+  createUser(input: $input) {
+    id
+    name
+    email
+    departmentId
+    createdAt
+    department {
+      id
+      name
+      description
+      createdAt
+      updatedAt
+    }
+  }
+}
+
+mutation AssignUserDepartment($userId: ID!, $departmentId: ID) {
+  assignUserDepartment(userId: $userId, departmentId: $departmentId) {
+    id
+    name
+    email
+    departmentId
+    createdAt
+    department {
+      id
+      name
+      description
+      createdAt
+      updatedAt
+    }
+  }
+}

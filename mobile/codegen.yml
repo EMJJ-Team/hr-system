@@ -1,0 +1,17 @@
+overwrite: true
+schema:
+  - "http://localhost:4000/api/graphql"
+
+documents:
+  - "./src/**/*.graphql"
+
+generates:
+  ./src/generated/index.ts:
+    config:
+      reactApolloVersion: 3
+      withHooks: true
+      scalars:
+        Date: string
+    plugins:
+      - "typescript-operations"
+      - "typescript-react-apollo"

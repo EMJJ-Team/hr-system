@@ -3,25 +3,37 @@ query GetDepartmentById($getDepartmentByIdId: ID!) {
     id
     name
     description
+    parentId
+    unitType
     createdAt
     updatedAt
   }
 }
+
 query GetDepartments {
   getDepartments {
     id
     name
     description
+    parentId
+    unitType
     createdAt
     updatedAt
   }
 }
+
 mutation CreateDepartment($input: createDepartmentInput!) {
   createDepartment(input: $input) {
     id
     name
     description
+    parentId
+    unitType
     createdAt
     updatedAt
   }
+}
+
+mutation DeleteDepartment($id: ID!) {
+  deleteDepartment(id: $id)
 }

@@ -1,16 +1,18 @@
-import { Department } from "../../../models";
+import { ensureDbConnected } from "@/database";
+import { Department } from "@/models";
+import { toGraphQLDepartment } from "@/utils/utils";
 
-export const getDepartments = async (): Promise<typeof Department[]> => {
-  return Department.find();
+export const getDepartments = async () => {
+  await ensureDbConnected();
+  const docs = await Department.find().sort({ createdAt: 1 }).lean();
+  return docs.map(toGraphQLDepartment);
 };
 
-export const getDepartmentById = async (
-  _: unknown,
-  { id }: { id: string }
-): Promise<typeof Department> => {
-  const department = await Department.findById(id);
+export const getDepartmentById = async (_: unknown, { id }: { id: string }) => {
+  await ensureDbConnected();
+  const department = await Department.findById(id).lean();
   if (!department) {
     throw new Error("Department not found");
   }
-  return department as unknown as typeof Department ;
+  return toGraphQLDepartment(department);
 };

@@ -1,0 +1,78 @@
+query GetMenuPermissions {
+  getMenuPermissions {
+    id
+    code
+    name
+    category
+    module
+    order
+  }
+}
+
+query GetMyPermissions {
+  getMyPermissions {
+    id
+    code
+    name
+    category
+    module
+    order
+  }
+}
+
+query GetPermissions($category: String, $module: String) {
+  getPermissions(category: $category, module: $module) {
+    id
+    code
+    name
+    category
+    module
+    order
+  }
+}
+
+query GetRoles {
+  getRoles {
+    id
+    code
+    name
+    description
+    permissionCodes
+    isSystem
+  }
+}
+
+mutation CreateRole($name: String!, $description: String, $permissionCodes: [String!]!) {
+  createRole(name: $name, description: $description, permissionCodes: $permissionCodes) {
+    id
+    code
+    name
+    description
+    permissionCodes
+    isSystem
+  }
+}
+
+mutation UpdateRolePermissions($roleCode: String!, $permissionCodes: [String!]!) {
+  updateRolePermissions(roleCode: $roleCode, permissionCodes: $permissionCodes) {
+    id
+    code
+    name
+    description
+    permissionCodes
+    isSystem
+  }
+}
+
+mutation DeleteRole($roleCode: String!) {
+  deleteRole(roleCode: $roleCode)
+}
+
+mutation AssignUserRoles($userId: ID!, $roleCodes: [String!]!) {
+  assignUserRoles(userId: $userId, roleCodes: $roleCodes) {
+    id
+    name
+    email
+    createdAt
+  }
+}

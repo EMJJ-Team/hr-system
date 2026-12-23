@@ -1,14 +1,25 @@
 "use client";
 
-import { FormEvent, useMemo, useState } from "react";
-import { Pencil, Plus, Shield, Trash2 } from "lucide-react";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
 import {
-  ALL_PERMISSIONS,
-  PERMISSION_LABELS,
-  mockRoles,
-  type Permission,
-  type Role,
-} from "@/lib/mock-roles";
+  Check,
+  ChevronDown,
+  ChevronRight,
+  Plus,
+  Save,
+  Shield,
+  Trash2,
+  X,
+} from "lucide-react";
+import {
+  GetRolesDocument,
+  useCreateRoleMutation,
+  useDeleteRoleMutation,
+  useGetPermissionsQuery,
+  useGetRolesQuery,
+  useUpdateRolePermissionsMutation,
+  type GetPermissionsQuery,
+} from "@/generated";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -18,349 +29,612 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import {
-  Dialog,
-  DialogClose,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 
-type RoleFormState = {
-  name: string;
-  code: string;
-  description: string;
-  permissions: Permission[];
+type PermissionItem = GetPermissionsQuery["getPermissions"][number];
+
+type MenuGroup = {
+  key: string;
+  order: number;
+  title: string;
+  menuPermission?: PermissionItem;
+  permissions: PermissionItem[];
 };
 
-const emptyForm: RoleFormState = {
-  name: "",
-  code: "",
-  description: "",
-  permissions: [],
+const MODULE_TITLES: Record<string, string> = {
+  dashboard: "Хянах самбар",
+  news: "Мэдээлэл",
+  approvals: "Батлах",
+  attendance: "Ирц бүртгэл",
+  requests: "Хүсэлт",
+  orders: "Захиалга",
+  payroll: "Цалин",
+  kpi: "Үнэлгээ (KPI)",
+  training: "Сургалт хөгжил",
+  health: "Эрүүл мэнд",
+  licenses: "Лиценз / гэрчилгээ",
+  chat: "Чат / Холбоо",
+  feedback: "Санал / Гомдол",
+  ai: "AI туслах",
+  policies: "Хууль / дотоод журам",
+  documents: "Баримт / файл",
+  menu: "Хоолны цэс",
+  users: "Ажилчид",
+  departments: "Алба / хэлтэс",
+  reports: "Удирдлагын тайлан",
+  assets: "Хөрөнгийн бүртгэл",
+  roles: "Эрхийн удирдлага",
+  system: "Систем",
 };
-
-function RoleFormFields({
-  form,
-  setForm,
-}: {
-  form: RoleFormState;
-  setForm: (next: RoleFormState) => void;
-}) {
-  function togglePermission(permission: Permission) {
-    setForm({
-      ...form,
-      permissions: form.permissions.includes(permission)
-        ? form.permissions.filter((p) => p !== permission)
-        : [...form.permissions, permission],
-    });
-  }
-
-  return (
-    <div className="grid gap-4">
-      <div className="grid gap-4 sm:grid-cols-2">
-        <div className="grid gap-2">
-          <Label htmlFor="role-name">Нэр</Label>
-          <Input
-            id="role-name"
-            value={form.name}
-            onChange={(e) => setForm({ ...form, name: e.target.value })}
-            placeholder="Жишээ: HR менежер"
-            required
-          />
-        </div>
-        <div className="grid gap-2">
-          <Label htmlFor="role-code">Код</Label>
-          <Input
-            id="role-code"
-            value={form.code}
-            onChange={(e) =>
-              setForm({ ...form, code: e.target.value.toUpperCase() })
-            }
-            placeholder="HR_MANAGER"
-            required
-          />
-        </div>
-      </div>
-      <div className="grid gap-2">
-        <Label htmlFor="role-desc">Тайлбар</Label>
-        <Textarea
-          id="role-desc"
-          value={form.description}
-          onChange={(e) => setForm({ ...form, description: e.target.value })}
-          placeholder="Эрхийн зориулалт…"
-          rows={3}
-        />
-      </div>
-      <div className="grid gap-2">
-        <Label>Зөвшөөрлүүд</Label>
-        <div className="grid gap-2 rounded-xl border border-border p-3 sm:grid-cols-2">
-          {ALL_PERMISSIONS.map((permission) => (
-            <label
-              key={permission}
-              className="flex cursor-pointer items-center gap-2 text-sm text-foreground/80"
-            >
-              <input
-                type="checkbox"
-                className="size-4 accent-primary"
-                checked={form.permissions.includes(permission)}
-                onChange={() => togglePermission(permission)}
-              />
-              {PERMISSION_LABELS[permission]}
-            </label>
-          ))}
-        </div>
-      </div>
-    </div>
-  );
-}
 
 export function RolesPanel() {
-  const [roles, setRoles] = useState<Role[]>(mockRoles);
   const [query, setQuery] = useState("");
+  const [openKeys, setOpenKeys] = useState<Record<string, boolean>>({});
+  const [allExpanded, setAllExpanded] = useState(false);
+
+  const [selectedRoleCode, setSelectedRoleCode] = useState<string | null>(null);
+  const [draftCodes, setDraftCodes] = useState<Set<string>>(new Set());
+  const [savedNotice, setSavedNotice] = useState<string | null>(null);
+
+  // Create role modal state
   const [createOpen, setCreateOpen] = useState(false);
-  const [editOpen, setEditOpen] = useState(false);
-  const [editing, setEditing] = useState<Role | null>(null);
-  const [form, setForm] = useState<RoleFormState>(emptyForm);
+  const [newName, setNewName] = useState("");
+  const [newDescription, setNewDescription] = useState("");
+  const [formError, setFormError] = useState<string | null>(null);
 
-  const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    if (!q) return roles;
-    return roles.filter(
-      (r) =>
-        r.name.toLowerCase().includes(q) ||
-        r.code.toLowerCase().includes(q) ||
-        r.description.toLowerCase().includes(q)
-    );
-  }, [roles, query]);
+  const {
+    data: permData,
+    loading: permLoading,
+    error: permError,
+  } = useGetPermissionsQuery({
+    fetchPolicy: "cache-and-network",
+  });
 
-  function openCreate() {
-    setForm(emptyForm);
-    setCreateOpen(true);
-  }
+  const {
+    data: rolesData,
+    loading: rolesLoading,
+    error: rolesError,
+  } = useGetRolesQuery({
+    fetchPolicy: "cache-and-network",
+  });
 
-  function openEdit(role: Role) {
-    setEditing(role);
-    setForm({
-      name: role.name,
-      code: role.code,
-      description: role.description,
-      permissions: [...role.permissions],
+  const [createRole, { loading: creating }] = useCreateRoleMutation({
+    refetchQueries: [GetRolesDocument],
+  });
+
+  const [updateRolePermissions, { loading: saving }] =
+    useUpdateRolePermissionsMutation({
+      refetchQueries: [GetRolesDocument],
     });
-    setEditOpen(true);
+
+  const [deleteRole, { loading: deleting }] = useDeleteRoleMutation({
+    refetchQueries: [GetRolesDocument],
+  });
+
+  const roles = useMemo(() => rolesData?.getRoles ?? [], [rolesData]);
+
+  // Select first role automatically once loaded
+  useEffect(() => {
+    if (!selectedRoleCode && roles.length > 0) {
+      setSelectedRoleCode(roles[0].code);
+    } else if (
+      selectedRoleCode &&
+      roles.length > 0 &&
+      !roles.some((r) => r.code === selectedRoleCode)
+    ) {
+      setSelectedRoleCode(roles[0].code);
+    }
+  }, [roles, selectedRoleCode]);
+
+  const selectedRole = useMemo(
+    () => roles.find((r) => r.code === selectedRoleCode) ?? null,
+    [roles, selectedRoleCode]
+  );
+
+  // Sync draftCodes when selected role changes
+  useEffect(() => {
+    if (selectedRole) {
+      setDraftCodes(new Set(selectedRole.permissionCodes));
+      setSavedNotice(null);
+    }
+  }, [selectedRole]);
+
+  const isDirty = useMemo(() => {
+    if (!selectedRole) return false;
+    const orig = new Set(selectedRole.permissionCodes);
+    if (orig.size !== draftCodes.size) return true;
+    for (const c of draftCodes) {
+      if (!orig.has(c)) return true;
+    }
+    return false;
+  }, [selectedRole, draftCodes]);
+
+  const permissions = useMemo(() => {
+    const list = permData?.getPermissions ?? [];
+    return [...list].sort((a, b) => a.order - b.order);
+  }, [permData]);
+
+  const menuGroups = useMemo<MenuGroup[]>(() => {
+    const menuPerms = permissions.filter((p) => p.category === "SIDEBAR_MENU");
+    const modulePerms = permissions.filter((p) => p.category === "MODULE");
+    const systemPerms = permissions.filter((p) => p.category === "SYSTEM");
+
+    const groups: MenuGroup[] = menuPerms.map((mp) => {
+      const children = modulePerms.filter((p) => p.module === mp.module);
+      return {
+        key: mp.module,
+        order: mp.order,
+        title: MODULE_TITLES[mp.module] ?? mp.name.replace(/\s*цэс харах$/i, ""),
+        menuPermission: mp,
+        permissions: [mp, ...children],
+      };
+    });
+
+    if (systemPerms.length > 0) {
+      groups.push({
+        key: "system",
+        order: menuPerms.length + 1,
+        title: MODULE_TITLES.system,
+        permissions: systemPerms,
+      });
+    }
+
+    return groups;
+  }, [permissions]);
+
+  const filteredGroups = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (!q) return menuGroups;
+
+    return menuGroups
+      .map((group) => {
+        const groupMatches = group.title.toLowerCase().includes(q);
+        const matchedPerms = groupMatches
+          ? group.permissions
+          : group.permissions.filter((p) => p.name.toLowerCase().includes(q));
+        return { ...group, permissions: matchedPerms };
+      })
+      .filter((g) => g.permissions.length > 0);
+  }, [menuGroups, query]);
+
+  const isSearching = query.trim().length > 0;
+
+  function isGroupOpen(key: string) {
+    if (isSearching) return true;
+    if (key in openKeys) return openKeys[key];
+    return allExpanded;
   }
 
-  function onCreate(e: FormEvent) {
+  function toggleGroup(key: string) {
+    setOpenKeys((prev) => ({
+      ...prev,
+      [key]: !(key in prev ? prev[key] : allExpanded),
+    }));
+  }
+
+  function toggleAll() {
+    const next = !allExpanded;
+    setAllExpanded(next);
+    setOpenKeys({});
+  }
+
+  function togglePermission(code: string) {
+    setSavedNotice(null);
+    setDraftCodes((prev) => {
+      const next = new Set(prev);
+      if (next.has(code)) next.delete(code);
+      else next.add(code);
+      return next;
+    });
+  }
+
+  function toggleGroupPermissions(group: MenuGroup) {
+    setSavedNotice(null);
+    const codes = group.permissions.map((p) => p.code);
+    const allChecked = codes.every((c) => draftCodes.has(c));
+    setDraftCodes((prev) => {
+      const next = new Set(prev);
+      if (allChecked) {
+        codes.forEach((c) => next.delete(c));
+      } else {
+        codes.forEach((c) => next.add(c));
+      }
+      return next;
+    });
+  }
+
+  async function handleSave() {
+    if (!selectedRole) return;
+    await updateRolePermissions({
+      variables: {
+        roleCode: selectedRole.code,
+        permissionCodes: Array.from(draftCodes),
+      },
+    });
+    setSavedNotice("Амжилттай хадгалагдлаа");
+  }
+
+  async function handleCreateRole(e: FormEvent) {
     e.preventDefault();
-    if (!form.name.trim() || !form.code.trim()) return;
-    const item: Role = {
-      id: `role-${Date.now()}`,
-      name: form.name.trim(),
-      code: form.code.trim().toUpperCase(),
-      description: form.description.trim(),
-      permissions: form.permissions,
-      userCount: 0,
-    };
-    setRoles((prev) => [item, ...prev]);
-    setCreateOpen(false);
-    setForm(emptyForm);
+    setFormError(null);
+    if (!newName.trim()) {
+      setFormError("Багцын нэр оруулна уу");
+      return;
+    }
+
+    try {
+      const { data } = await createRole({
+        variables: {
+          name: newName.trim(),
+          description: newDescription.trim() || undefined,
+          permissionCodes: [],
+        },
+      });
+      if (data?.createRole) {
+        setSelectedRoleCode(data.createRole.code);
+      }
+      setNewName("");
+      setNewDescription("");
+      setCreateOpen(false);
+    } catch (err) {
+      setFormError(err instanceof Error ? err.message : "Алдаа гарлаа");
+    }
   }
 
-  function onUpdate(e: FormEvent) {
-    e.preventDefault();
-    if (!editing || !form.name.trim() || !form.code.trim()) return;
-    setRoles((prev) =>
-      prev.map((r) =>
-        r.id === editing.id
-          ? {
-              ...r,
-              name: form.name.trim(),
-              code: form.code.trim().toUpperCase(),
-              description: form.description.trim(),
-              permissions: form.permissions,
-            }
-          : r
-      )
-    );
-    setEditOpen(false);
-    setEditing(null);
+  async function handleDeleteRole(roleCode: string, roleName: string) {
+    if (!window.confirm(`"${roleName}" багцыг устгах уу?`)) return;
+    await deleteRole({ variables: { roleCode } });
   }
 
-  function onDelete(role: Role) {
-    if (role.system) return;
-    setRoles((prev) => prev.filter((r) => r.id !== role.id));
-  }
+  const loading = permLoading || rolesLoading;
+  const error = permError || rolesError;
 
   return (
-    <div className="mx-auto grid max-w-6xl gap-6">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+    <div className="grid w-full gap-4">
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Эрхүүд</h1>
-          <p className="text-sm text-muted-foreground">
-            Системийн үүрэг, зөвшөөрлийг удирдах
+          <h1 className="text-xl font-semibold tracking-tight">
+            Эрхийн багц ба жагсаалт
+          </h1>
+          <p className="text-xs text-muted-foreground">
+            Админ, захирал гэх мэт эрхийн багц үүсгэж, цэс болон үйлдлийн эрхүүдийг тохируулна
           </p>
         </div>
-        <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-          <Input
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Эрх хайх…"
-            className="sm:max-w-xs"
-          />
-          <Dialog
-            open={createOpen}
-            onOpenChange={(open) => {
-              setCreateOpen(open);
-              if (open) openCreate();
-            }}
-          >
-            <DialogTrigger render={<Button />}>
-              <Plus className="size-4" />
-              Шинэ эрх
-            </DialogTrigger>
-            <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-lg" showCloseButton>
-              <DialogHeader>
-                <DialogTitle>Шинэ эрх үүсгэх</DialogTitle>
-                <DialogDescription>
-                  Нэр, код болон зөвшөөрлүүдийг сонгоно уу
-                </DialogDescription>
-              </DialogHeader>
-              <form onSubmit={onCreate} className="grid gap-4">
-                <RoleFormFields form={form} setForm={setForm} />
-                <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-                  <DialogClose render={<Button type="button" variant="outline" />}>
-                    Болих
-                  </DialogClose>
-                  <Button type="submit">Үүсгэх</Button>
+        <Button
+          type="button"
+          size="sm"
+          className="h-8 gap-1.5"
+          onClick={() => {
+            setFormError(null);
+            setCreateOpen(true);
+          }}
+        >
+          <Plus className="size-3.5" />
+          Шинэ багц
+        </Button>
+      </div>
+
+      {error ? (
+        <Card>
+          <CardContent className="py-6 text-center text-sm text-destructive">
+            {error.message}
+          </CardContent>
+        </Card>
+      ) : null}
+
+      <div className="grid gap-4 lg:grid-cols-[280px_minmax(0,1fr)]">
+        {/* Left: Role Bundles List */}
+        <Card className="h-fit overflow-hidden py-3">
+          <CardHeader className="px-4 pb-2 pt-0">
+            <CardTitle className="text-sm">Эрхийн багцууд</CardTitle>
+            <CardDescription className="text-xs">
+              Нийт {roles.length} багц
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="px-2 pb-0">
+            {rolesLoading && roles.length === 0 ? (
+              <p className="px-2 py-4 text-center text-xs text-muted-foreground">
+                Ачаалж байна…
+              </p>
+            ) : (
+              <div className="grid min-w-0 gap-1">
+                {roles.map((role) => {
+                  const active = role.code === selectedRoleCode;
+                  return (
+                    <div
+                      key={role.id}
+                      className={cn(
+                        "group flex min-w-0 items-center justify-between gap-1.5 rounded-md px-2.5 py-2 text-left transition-colors",
+                        active
+                          ? "bg-primary/10 text-primary"
+                          : "hover:bg-muted/60 text-foreground"
+                      )}
+                    >
+                      <button
+                        type="button"
+                        onClick={() => setSelectedRoleCode(role.code)}
+                        className="min-w-0 flex-1 text-left"
+                      >
+                        <div className="flex items-center gap-1.5">
+                          <Shield className="size-3.5 shrink-0" />
+                          <span className="truncate text-sm font-medium">
+                            {role.name}
+                          </span>
+                        </div>
+                        {role.description ? (
+                          <p className="mt-0.5 truncate pl-5 text-[11px] text-muted-foreground">
+                            {role.description}
+                          </p>
+                        ) : null}
+                      </button>
+                      <div className="flex shrink-0 items-center gap-1">
+                        <Badge
+                          variant={active ? "default" : "secondary"}
+                          className="h-5 px-1.5 text-[10px]"
+                        >
+                          {role.permissionCodes.length}
+                        </Badge>
+                        {!role.isSystem ? (
+                          <button
+                            type="button"
+                            disabled={deleting}
+                            onClick={() => handleDeleteRole(role.code, role.name)}
+                            title="Багц устгах"
+                            className="rounded p-1 text-muted-foreground opacity-0 transition-opacity hover:bg-destructive/10 hover:text-destructive group-hover:opacity-100"
+                          >
+                            <Trash2 className="size-3" />
+                          </button>
+                        ) : null}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </CardContent>
+        </Card>
+
+        {/* Right: Selected Role Permissions */}
+        <div className="grid gap-3">
+          {selectedRole ? (
+            <Card className="py-3">
+              <CardContent className="flex flex-col gap-3 px-4 py-0 sm:flex-row sm:items-center sm:justify-between">
+                <div className="min-w-0">
+                  <div className="flex items-center gap-2">
+                    <h2 className="truncate text-base font-semibold">
+                      {selectedRole.name}
+                    </h2>
+                    <Badge variant="outline" className="h-5 px-1.5 text-[11px]">
+                      {draftCodes.size} / {permissions.length} эрх
+                    </Badge>
+                  </div>
+                  {selectedRole.description ? (
+                    <p className="text-xs text-muted-foreground">
+                      {selectedRole.description}
+                    </p>
+                  ) : null}
                 </div>
-              </form>
-            </DialogContent>
-          </Dialog>
+                <div className="flex items-center gap-2">
+                  {savedNotice ? (
+                    <span className="flex items-center gap-1 text-xs font-medium text-primary">
+                      <Check className="size-3.5" />
+                      {savedNotice}
+                    </span>
+                  ) : null}
+                  <Button
+                    type="button"
+                    size="sm"
+                    className="h-8 gap-1.5"
+                    disabled={!isDirty || saving}
+                    onClick={handleSave}
+                  >
+                    <Save className="size-3.5" />
+                    {saving ? "Хадгалж байна…" : "Хадгалах"}
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+          ) : null}
+
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+            <Input
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Цэс эсвэл эрх хайх…"
+              className="h-8 text-sm sm:max-w-xs"
+            />
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className="h-8"
+              onClick={toggleAll}
+            >
+              {allExpanded ? "Бүгдийг хураах" : "Бүгдийг дэлгэх"}
+            </Button>
+          </div>
+
+          {loading && permissions.length === 0 ? (
+            <Card>
+              <CardContent className="py-6 text-center text-sm text-muted-foreground">
+                Ачаалж байна…
+              </CardContent>
+            </Card>
+          ) : null}
+
+          {!loading && !error && filteredGroups.length === 0 ? (
+            <Card>
+              <CardContent className="py-6 text-center text-sm text-muted-foreground">
+                Тохирох цэс эсвэл эрх олдсонгүй
+              </CardContent>
+            </Card>
+          ) : null}
+
+          {filteredGroups.length > 0 ? (
+            <Card className="overflow-hidden py-0">
+              <div className="divide-y divide-border">
+                {filteredGroups.map((group) => {
+                  const open = isGroupOpen(group.key);
+                  const checkedCount = group.permissions.filter((p) =>
+                    draftCodes.has(p.code)
+                  ).length;
+                  const allChecked =
+                    group.permissions.length > 0 &&
+                    checkedCount === group.permissions.length;
+
+                  return (
+                    <div key={group.key}>
+                      <div className="flex items-center justify-between gap-2 px-4 py-2 transition-colors hover:bg-muted/50">
+                        <div className="flex min-w-0 flex-1 items-center gap-2">
+                          <input
+                            type="checkbox"
+                            checked={allChecked}
+                            onChange={() => toggleGroupPermissions(group)}
+                            aria-label={`${group.title} бүх эрхийг сонгох`}
+                            className="size-3.5 shrink-0 accent-primary"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => toggleGroup(group.key)}
+                            className="flex min-w-0 flex-1 items-center gap-2 text-left"
+                          >
+                            {open ? (
+                              <ChevronDown className="size-3.5 shrink-0 text-muted-foreground" />
+                            ) : (
+                              <ChevronRight className="size-3.5 shrink-0 text-muted-foreground" />
+                            )}
+                            <span className="w-6 shrink-0 text-xs font-semibold text-muted-foreground">
+                              {group.order}.
+                            </span>
+                            <Shield className="size-3.5 shrink-0 text-primary" />
+                            <span className="truncate text-sm font-semibold text-foreground">
+                              {group.title}
+                            </span>
+                          </button>
+                        </div>
+                        <Badge
+                          variant={checkedCount > 0 ? "default" : "secondary"}
+                          className="h-5 shrink-0 px-1.5 text-[11px]"
+                        >
+                          {checkedCount} / {group.permissions.length}
+                        </Badge>
+                      </div>
+
+                      {open ? (
+                        <ul className="divide-y divide-border/60 border-t border-border/60 bg-muted/20">
+                          {group.permissions.map((perm) => {
+                            const checked = draftCodes.has(perm.code);
+                            return (
+                              <li
+                                key={perm.id}
+                                className="flex items-center justify-between gap-2 px-4 py-1.5 pl-11"
+                              >
+                                <label className="flex min-w-0 flex-1 cursor-pointer items-center gap-2">
+                                  <input
+                                    type="checkbox"
+                                    checked={checked}
+                                    onChange={() => togglePermission(perm.code)}
+                                    className="size-3.5 shrink-0 accent-primary"
+                                  />
+                                  <span className="truncate text-xs font-medium text-foreground">
+                                    {perm.name}
+                                  </span>
+                                </label>
+                                <Badge
+                                  variant={
+                                    perm.category === "SIDEBAR_MENU"
+                                      ? "default"
+                                      : "outline"
+                                  }
+                                  className="h-5 shrink-0 px-1.5 text-[10px]"
+                                >
+                                  {perm.category === "SIDEBAR_MENU"
+                                    ? "Цэс"
+                                    : perm.category === "SYSTEM"
+                                      ? "Систем"
+                                      : "Үйлдэл"}
+                                </Badge>
+                              </li>
+                            );
+                          })}
+                        </ul>
+                      ) : null}
+                    </div>
+                  );
+                })}
+              </div>
+            </Card>
+          ) : null}
         </div>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-3">
-        <Card>
-          <CardHeader className="pb-2">
-            <CardDescription>Нийт эрх</CardDescription>
-            <CardTitle className="text-2xl">{roles.length}</CardTitle>
-          </CardHeader>
-        </Card>
-        <Card>
-          <CardHeader className="pb-2">
-            <CardDescription>Системийн эрх</CardDescription>
-            <CardTitle className="text-2xl">
-              {roles.filter((r) => r.system).length}
-            </CardTitle>
-          </CardHeader>
-        </Card>
-        <Card>
-          <CardHeader className="pb-2">
-            <CardDescription>Нийт хэрэглэгч</CardDescription>
-            <CardTitle className="text-2xl">
-              {roles.reduce((sum, r) => sum + r.userCount, 0)}
-            </CardTitle>
-          </CardHeader>
-        </Card>
-      </div>
-
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-base">
-            <Shield className="size-4 text-primary" />
-            Эрхийн жагсаалт
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="p-0">
-          <ul className="divide-y divide-border">
-            {filtered.map((role) => (
-              <li
-                key={role.id}
-                className="flex flex-col gap-3 px-6 py-4 sm:flex-row sm:items-start sm:justify-between"
+      {/* Create New Role Bundle Modal */}
+      {createOpen ? (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+          <Card className="w-full max-w-md py-4">
+            <CardHeader className="flex flex-row items-center justify-between px-5 pb-2 pt-0">
+              <div>
+                <CardTitle className="text-base">Шинэ эрхийн багц үүсгэх</CardTitle>
+                <CardDescription className="text-xs">
+                  Жишээ нь: Админ, Захирал, Салбарын менежер
+                </CardDescription>
+              </div>
+              <button
+                type="button"
+                onClick={() => setCreateOpen(false)}
+                className="rounded p-1 text-muted-foreground hover:bg-muted"
               >
-                <div className="min-w-0 space-y-2">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <p className="font-medium text-foreground">{role.name}</p>
-                    <Badge variant="outline">{role.code}</Badge>
-                    {role.system ? (
-                      <Badge className="bg-primary text-primary-foreground hover:bg-primary">
-                        Систем
-                      </Badge>
-                    ) : null}
-                    <span className="text-xs text-muted-foreground">
-                      {role.userCount} хэрэглэгч
-                    </span>
-                  </div>
-                  <p className="text-sm text-muted-foreground">{role.description}</p>
-                  <div className="flex flex-wrap gap-1.5">
-                    {role.permissions.slice(0, 4).map((p) => (
-                      <Badge key={p} variant="secondary" className="font-normal">
-                        {PERMISSION_LABELS[p]}
-                      </Badge>
-                    ))}
-                    {role.permissions.length > 4 ? (
-                      <Badge variant="secondary" className="font-normal">
-                        +{role.permissions.length - 4}
-                      </Badge>
-                    ) : null}
-                  </div>
+                <X className="size-4" />
+              </button>
+            </CardHeader>
+            <CardContent className="px-5 pb-0">
+              <form onSubmit={handleCreateRole} className="grid gap-3">
+                <div className="grid gap-1.5">
+                  <Label htmlFor="role-name" className="text-xs">
+                    Багцын нэр *
+                  </Label>
+                  <Input
+                    id="role-name"
+                    value={newName}
+                    onChange={(e) => setNewName(e.target.value)}
+                    placeholder="Ж: Салбарын захирал"
+                    autoFocus
+                  />
                 </div>
-                <div className="flex shrink-0 gap-2">
+                <div className="grid gap-1.5">
+                  <Label htmlFor="role-desc" className="text-xs">
+                    Тайлбар
+                  </Label>
+                  <Input
+                    id="role-desc"
+                    value={newDescription}
+                    onChange={(e) => setNewDescription(e.target.value)}
+                    placeholder="Багцын товч тайлбар (заавал биш)"
+                  />
+                </div>
+                {formError ? (
+                  <p className="text-xs text-destructive">{formError}</p>
+                ) : null}
+                <div className="flex justify-end gap-2 pt-1">
                   <Button
                     type="button"
                     variant="outline"
                     size="sm"
-                    onClick={() => openEdit(role)}
+                    onClick={() => setCreateOpen(false)}
                   >
-                    <Pencil className="size-3.5" />
-                    Засах
+                    Болих
                   </Button>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    disabled={role.system}
-                    onClick={() => onDelete(role)}
-                    className={cn(role.system && "opacity-50")}
-                  >
-                    <Trash2 className="size-3.5" />
-                    Устгах
+                  <Button type="submit" size="sm" disabled={creating}>
+                    {creating ? "Үүсгэж байна…" : "Үүсгэх"}
                   </Button>
                 </div>
-              </li>
-            ))}
-            {filtered.length === 0 ? (
-              <li className="px-6 py-10 text-center text-sm text-muted-foreground">
-                Эрх олдсонгүй
-              </li>
-            ) : null}
-          </ul>
-        </CardContent>
-      </Card>
-
-      <Dialog open={editOpen} onOpenChange={setEditOpen}>
-        <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-lg" showCloseButton>
-          <DialogHeader>
-            <DialogTitle>Эрх засах</DialogTitle>
-            <DialogDescription>{editing?.name}</DialogDescription>
-          </DialogHeader>
-          <form onSubmit={onUpdate} className="grid gap-4">
-            <RoleFormFields form={form} setForm={setForm} />
-            <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-              <DialogClose render={<Button type="button" variant="outline" />}>
-                Болих
-              </DialogClose>
-              <Button type="submit">Хадгалах</Button>
-            </div>
-          </form>
-        </DialogContent>
-      </Dialog>
+              </form>
+            </CardContent>
+          </Card>
+        </div>
+      ) : null}
     </div>
   );
 }

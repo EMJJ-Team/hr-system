@@ -15,6 +15,8 @@ export type CreateUserInput = {
 export type CreateDepartmentInput = {
   description: string;
   name: string;
+  parentId?: string | number | null | undefined;
+  unitType?: string | null | undefined;
 };
 
 export type GetDepartmentByIdQueryVariables = Exact<{
@@ -22,19 +24,81 @@ export type GetDepartmentByIdQueryVariables = Exact<{
 }>;
 
 
-export type GetDepartmentByIdQuery = { getDepartmentById: { id: string, name: string, description: string, createdAt: string, updatedAt: string } | null };
+export type GetDepartmentByIdQuery = { getDepartmentById: { id: string, name: string, description: string, parentId: string | null, unitType: string, createdAt: string, updatedAt: string } | null };
 
 export type GetDepartmentsQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type GetDepartmentsQuery = { getDepartments: Array<{ id: string, name: string, description: string, createdAt: string, updatedAt: string }> };
+export type GetDepartmentsQuery = { getDepartments: Array<{ id: string, name: string, description: string, parentId: string | null, unitType: string, createdAt: string, updatedAt: string }> };
 
 export type CreateDepartmentMutationVariables = Exact<{
   input: CreateDepartmentInput;
 }>;
 
 
-export type CreateDepartmentMutation = { createDepartment: { id: string, name: string, description: string, createdAt: string, updatedAt: string } };
+export type CreateDepartmentMutation = { createDepartment: { id: string, name: string, description: string, parentId: string | null, unitType: string, createdAt: string, updatedAt: string } };
+
+export type DeleteDepartmentMutationVariables = Exact<{
+  id: string | number;
+}>;
+
+
+export type DeleteDepartmentMutation = { deleteDepartment: boolean };
+
+export type GetMenuPermissionsQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type GetMenuPermissionsQuery = { getMenuPermissions: Array<{ id: string, code: string, name: string, category: string, module: string, order: number }> };
+
+export type GetMyPermissionsQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type GetMyPermissionsQuery = { getMyPermissions: Array<{ id: string, code: string, name: string, category: string, module: string, order: number }> };
+
+export type GetPermissionsQueryVariables = Exact<{
+  category?: string | null | undefined;
+  module?: string | null | undefined;
+}>;
+
+
+export type GetPermissionsQuery = { getPermissions: Array<{ id: string, code: string, name: string, category: string, module: string, order: number }> };
+
+export type GetRolesQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type GetRolesQuery = { getRoles: Array<{ id: string, code: string, name: string, description: string, permissionCodes: Array<string>, isSystem: boolean }> };
+
+export type CreateRoleMutationVariables = Exact<{
+  name: string;
+  description?: string | null | undefined;
+  permissionCodes: Array<string> | string;
+}>;
+
+
+export type CreateRoleMutation = { createRole: { id: string, code: string, name: string, description: string, permissionCodes: Array<string>, isSystem: boolean } };
+
+export type UpdateRolePermissionsMutationVariables = Exact<{
+  roleCode: string;
+  permissionCodes: Array<string> | string;
+}>;
+
+
+export type UpdateRolePermissionsMutation = { updateRolePermissions: { id: string, code: string, name: string, description: string, permissionCodes: Array<string>, isSystem: boolean } };
+
+export type DeleteRoleMutationVariables = Exact<{
+  roleCode: string;
+}>;
+
+
+export type DeleteRoleMutation = { deleteRole: boolean };
+
+export type AssignUserRolesMutationVariables = Exact<{
+  userId: string | number;
+  roleCodes: Array<string> | string;
+}>;
+
+
+export type AssignUserRolesMutation = { assignUserRoles: { id: string, name: string, email: string, createdAt: string } };
 
 export type SignUpMutationVariables = Exact<{
   name: string;
@@ -43,7 +107,7 @@ export type SignUpMutationVariables = Exact<{
 }>;
 
 
-export type SignUpMutation = { signUp: { token: string, user: { id: string, name: string, email: string, createdAt: string } } };
+export type SignUpMutation = { signUp: { token: string, user: { id: string, name: string, email: string, departmentId: string | null, createdAt: string } } };
 
 export type LoginMutationVariables = Exact<{
   email: string;
@@ -51,7 +115,7 @@ export type LoginMutationVariables = Exact<{
 }>;
 
 
-export type LoginMutation = { login: { token: string, user: { id: string, name: string, email: string, createdAt: string } } };
+export type LoginMutation = { login: { token: string, user: { id: string, name: string, email: string, departmentId: string | null, createdAt: string } } };
 
 export type CreateUserMutationVariables = Exact<{
   input: CreateUserInput;
@@ -65,12 +129,20 @@ export type GetUserByIdQueryVariables = Exact<{
 }>;
 
 
-export type GetUserByIdQuery = { getUserById: { id: string, name: string, email: string, createdAt: string } };
+export type GetUserByIdQuery = { getUserById: { id: string, name: string, email: string, departmentId: string | null, createdAt: string } };
 
 export type GetUsersQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type GetUsersQuery = { getUsers: Array<{ id: string, name: string, email: string, createdAt: string }> };
+export type GetUsersQuery = { getUsers: Array<{ id: string, name: string, email: string, departmentId: string | null, createdAt: string }> };
+
+export type AssignUserDepartmentMutationVariables = Exact<{
+  userId: string | number;
+  departmentId?: string | number | null | undefined;
+}>;
+
+
+export type AssignUserDepartmentMutation = { assignUserDepartment: { id: string, name: string, email: string, departmentId: string | null, createdAt: string } };
 
 
 export const GetDepartmentByIdDocument = gql`
@@ -79,6 +151,8 @@ export const GetDepartmentByIdDocument = gql`
     id
     name
     description
+    parentId
+    unitType
     createdAt
     updatedAt
   }
@@ -126,6 +200,8 @@ export const GetDepartmentsDocument = gql`
     id
     name
     description
+    parentId
+    unitType
     createdAt
     updatedAt
   }
@@ -172,6 +248,8 @@ export const CreateDepartmentDocument = gql`
     id
     name
     description
+    parentId
+    unitType
     createdAt
     updatedAt
   }
@@ -203,6 +281,378 @@ export function useCreateDepartmentMutation(baseOptions?: Apollo.MutationHookOpt
 export type CreateDepartmentMutationHookResult = ReturnType<typeof useCreateDepartmentMutation>;
 export type CreateDepartmentMutationResult = Apollo.MutationResult<CreateDepartmentMutation>;
 export type CreateDepartmentMutationOptions = Apollo.BaseMutationOptions<CreateDepartmentMutation, CreateDepartmentMutationVariables>;
+export const DeleteDepartmentDocument = gql`
+    mutation DeleteDepartment($id: ID!) {
+  deleteDepartment(id: $id)
+}
+    `;
+export type DeleteDepartmentMutationFn = Apollo.MutationFunction<DeleteDepartmentMutation, DeleteDepartmentMutationVariables>;
+
+/**
+ * __useDeleteDepartmentMutation__
+ *
+ * To run a mutation, you first call `useDeleteDepartmentMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useDeleteDepartmentMutation` returns a tuple that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - An object with fields that represent the current status of the mutation's execution
+ *
+ * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
+ *
+ * @example
+ * const [deleteDepartmentMutation, { data, loading, error }] = useDeleteDepartmentMutation({
+ *   variables: {
+ *      id: // value for 'id'
+ *   },
+ * });
+ */
+export function useDeleteDepartmentMutation(baseOptions?: Apollo.MutationHookOptions<DeleteDepartmentMutation, DeleteDepartmentMutationVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useMutation<DeleteDepartmentMutation, DeleteDepartmentMutationVariables>(DeleteDepartmentDocument, options);
+      }
+export type DeleteDepartmentMutationHookResult = ReturnType<typeof useDeleteDepartmentMutation>;
+export type DeleteDepartmentMutationResult = Apollo.MutationResult<DeleteDepartmentMutation>;
+export type DeleteDepartmentMutationOptions = Apollo.BaseMutationOptions<DeleteDepartmentMutation, DeleteDepartmentMutationVariables>;
+export const GetMenuPermissionsDocument = gql`
+    query GetMenuPermissions {
+  getMenuPermissions {
+    id
+    code
+    name
+    category
+    module
+    order
+  }
+}
+    `;
+
+/**
+ * __useGetMenuPermissionsQuery__
+ *
+ * To run a query within a React component, call `useGetMenuPermissionsQuery` and pass it any options that fit your needs.
+ * When your component renders, `useGetMenuPermissionsQuery` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useGetMenuPermissionsQuery({
+ *   variables: {
+ *   },
+ * });
+ */
+export function useGetMenuPermissionsQuery(baseOptions?: Apollo.QueryHookOptions<GetMenuPermissionsQuery, GetMenuPermissionsQueryVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useQuery<GetMenuPermissionsQuery, GetMenuPermissionsQueryVariables>(GetMenuPermissionsDocument, options);
+      }
+export function useGetMenuPermissionsLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<GetMenuPermissionsQuery, GetMenuPermissionsQueryVariables>) {
+          const options = {...defaultOptions, ...baseOptions}
+          return Apollo.useLazyQuery<GetMenuPermissionsQuery, GetMenuPermissionsQueryVariables>(GetMenuPermissionsDocument, options);
+        }
+// @ts-ignore
+export function useGetMenuPermissionsSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<GetMenuPermissionsQuery, GetMenuPermissionsQueryVariables>): Apollo.UseSuspenseQueryResult<GetMenuPermissionsQuery, GetMenuPermissionsQueryVariables>;
+export function useGetMenuPermissionsSuspenseQuery(baseOptions?: Apollo.SkipToken | Apollo.SuspenseQueryHookOptions<GetMenuPermissionsQuery, GetMenuPermissionsQueryVariables>): Apollo.UseSuspenseQueryResult<GetMenuPermissionsQuery | undefined, GetMenuPermissionsQueryVariables>;
+export function useGetMenuPermissionsSuspenseQuery(baseOptions?: Apollo.SkipToken | Apollo.SuspenseQueryHookOptions<GetMenuPermissionsQuery, GetMenuPermissionsQueryVariables>) {
+          const options = baseOptions === Apollo.skipToken ? baseOptions : {...defaultOptions, ...baseOptions}
+          return Apollo.useSuspenseQuery<GetMenuPermissionsQuery, GetMenuPermissionsQueryVariables>(GetMenuPermissionsDocument, options);
+        }
+export type GetMenuPermissionsQueryHookResult = ReturnType<typeof useGetMenuPermissionsQuery>;
+export type GetMenuPermissionsLazyQueryHookResult = ReturnType<typeof useGetMenuPermissionsLazyQuery>;
+export type GetMenuPermissionsSuspenseQueryHookResult = ReturnType<typeof useGetMenuPermissionsSuspenseQuery>;
+export type GetMenuPermissionsQueryResult = Apollo.QueryResult<GetMenuPermissionsQuery, GetMenuPermissionsQueryVariables>;
+export const GetMyPermissionsDocument = gql`
+    query GetMyPermissions {
+  getMyPermissions {
+    id
+    code
+    name
+    category
+    module
+    order
+  }
+}
+    `;
+
+/**
+ * __useGetMyPermissionsQuery__
+ *
+ * To run a query within a React component, call `useGetMyPermissionsQuery` and pass it any options that fit your needs.
+ * When your component renders, `useGetMyPermissionsQuery` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useGetMyPermissionsQuery({
+ *   variables: {
+ *   },
+ * });
+ */
+export function useGetMyPermissionsQuery(baseOptions?: Apollo.QueryHookOptions<GetMyPermissionsQuery, GetMyPermissionsQueryVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useQuery<GetMyPermissionsQuery, GetMyPermissionsQueryVariables>(GetMyPermissionsDocument, options);
+      }
+export function useGetMyPermissionsLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<GetMyPermissionsQuery, GetMyPermissionsQueryVariables>) {
+          const options = {...defaultOptions, ...baseOptions}
+          return Apollo.useLazyQuery<GetMyPermissionsQuery, GetMyPermissionsQueryVariables>(GetMyPermissionsDocument, options);
+        }
+// @ts-ignore
+export function useGetMyPermissionsSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<GetMyPermissionsQuery, GetMyPermissionsQueryVariables>): Apollo.UseSuspenseQueryResult<GetMyPermissionsQuery, GetMyPermissionsQueryVariables>;
+export function useGetMyPermissionsSuspenseQuery(baseOptions?: Apollo.SkipToken | Apollo.SuspenseQueryHookOptions<GetMyPermissionsQuery, GetMyPermissionsQueryVariables>): Apollo.UseSuspenseQueryResult<GetMyPermissionsQuery | undefined, GetMyPermissionsQueryVariables>;
+export function useGetMyPermissionsSuspenseQuery(baseOptions?: Apollo.SkipToken | Apollo.SuspenseQueryHookOptions<GetMyPermissionsQuery, GetMyPermissionsQueryVariables>) {
+          const options = baseOptions === Apollo.skipToken ? baseOptions : {...defaultOptions, ...baseOptions}
+          return Apollo.useSuspenseQuery<GetMyPermissionsQuery, GetMyPermissionsQueryVariables>(GetMyPermissionsDocument, options);
+        }
+export type GetMyPermissionsQueryHookResult = ReturnType<typeof useGetMyPermissionsQuery>;
+export type GetMyPermissionsLazyQueryHookResult = ReturnType<typeof useGetMyPermissionsLazyQuery>;
+export type GetMyPermissionsSuspenseQueryHookResult = ReturnType<typeof useGetMyPermissionsSuspenseQuery>;
+export type GetMyPermissionsQueryResult = Apollo.QueryResult<GetMyPermissionsQuery, GetMyPermissionsQueryVariables>;
+export const GetPermissionsDocument = gql`
+    query GetPermissions($category: String, $module: String) {
+  getPermissions(category: $category, module: $module) {
+    id
+    code
+    name
+    category
+    module
+    order
+  }
+}
+    `;
+
+/**
+ * __useGetPermissionsQuery__
+ *
+ * To run a query within a React component, call `useGetPermissionsQuery` and pass it any options that fit your needs.
+ * When your component renders, `useGetPermissionsQuery` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useGetPermissionsQuery({
+ *   variables: {
+ *      category: // value for 'category'
+ *      module: // value for 'module'
+ *   },
+ * });
+ */
+export function useGetPermissionsQuery(baseOptions?: Apollo.QueryHookOptions<GetPermissionsQuery, GetPermissionsQueryVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useQuery<GetPermissionsQuery, GetPermissionsQueryVariables>(GetPermissionsDocument, options);
+      }
+export function useGetPermissionsLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<GetPermissionsQuery, GetPermissionsQueryVariables>) {
+          const options = {...defaultOptions, ...baseOptions}
+          return Apollo.useLazyQuery<GetPermissionsQuery, GetPermissionsQueryVariables>(GetPermissionsDocument, options);
+        }
+// @ts-ignore
+export function useGetPermissionsSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<GetPermissionsQuery, GetPermissionsQueryVariables>): Apollo.UseSuspenseQueryResult<GetPermissionsQuery, GetPermissionsQueryVariables>;
+export function useGetPermissionsSuspenseQuery(baseOptions?: Apollo.SkipToken | Apollo.SuspenseQueryHookOptions<GetPermissionsQuery, GetPermissionsQueryVariables>): Apollo.UseSuspenseQueryResult<GetPermissionsQuery | undefined, GetPermissionsQueryVariables>;
+export function useGetPermissionsSuspenseQuery(baseOptions?: Apollo.SkipToken | Apollo.SuspenseQueryHookOptions<GetPermissionsQuery, GetPermissionsQueryVariables>) {
+          const options = baseOptions === Apollo.skipToken ? baseOptions : {...defaultOptions, ...baseOptions}
+          return Apollo.useSuspenseQuery<GetPermissionsQuery, GetPermissionsQueryVariables>(GetPermissionsDocument, options);
+        }
+export type GetPermissionsQueryHookResult = ReturnType<typeof useGetPermissionsQuery>;
+export type GetPermissionsLazyQueryHookResult = ReturnType<typeof useGetPermissionsLazyQuery>;
+export type GetPermissionsSuspenseQueryHookResult = ReturnType<typeof useGetPermissionsSuspenseQuery>;
+export type GetPermissionsQueryResult = Apollo.QueryResult<GetPermissionsQuery, GetPermissionsQueryVariables>;
+export const GetRolesDocument = gql`
+    query GetRoles {
+  getRoles {
+    id
+    code
+    name
+    description
+    permissionCodes
+    isSystem
+  }
+}
+    `;
+
+/**
+ * __useGetRolesQuery__
+ *
+ * To run a query within a React component, call `useGetRolesQuery` and pass it any options that fit your needs.
+ * When your component renders, `useGetRolesQuery` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useGetRolesQuery({
+ *   variables: {
+ *   },
+ * });
+ */
+export function useGetRolesQuery(baseOptions?: Apollo.QueryHookOptions<GetRolesQuery, GetRolesQueryVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useQuery<GetRolesQuery, GetRolesQueryVariables>(GetRolesDocument, options);
+      }
+export function useGetRolesLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<GetRolesQuery, GetRolesQueryVariables>) {
+          const options = {...defaultOptions, ...baseOptions}
+          return Apollo.useLazyQuery<GetRolesQuery, GetRolesQueryVariables>(GetRolesDocument, options);
+        }
+// @ts-ignore
+export function useGetRolesSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<GetRolesQuery, GetRolesQueryVariables>): Apollo.UseSuspenseQueryResult<GetRolesQuery, GetRolesQueryVariables>;
+export function useGetRolesSuspenseQuery(baseOptions?: Apollo.SkipToken | Apollo.SuspenseQueryHookOptions<GetRolesQuery, GetRolesQueryVariables>): Apollo.UseSuspenseQueryResult<GetRolesQuery | undefined, GetRolesQueryVariables>;
+export function useGetRolesSuspenseQuery(baseOptions?: Apollo.SkipToken | Apollo.SuspenseQueryHookOptions<GetRolesQuery, GetRolesQueryVariables>) {
+          const options = baseOptions === Apollo.skipToken ? baseOptions : {...defaultOptions, ...baseOptions}
+          return Apollo.useSuspenseQuery<GetRolesQuery, GetRolesQueryVariables>(GetRolesDocument, options);
+        }
+export type GetRolesQueryHookResult = ReturnType<typeof useGetRolesQuery>;
+export type GetRolesLazyQueryHookResult = ReturnType<typeof useGetRolesLazyQuery>;
+export type GetRolesSuspenseQueryHookResult = ReturnType<typeof useGetRolesSuspenseQuery>;
+export type GetRolesQueryResult = Apollo.QueryResult<GetRolesQuery, GetRolesQueryVariables>;
+export const CreateRoleDocument = gql`
+    mutation CreateRole($name: String!, $description: String, $permissionCodes: [String!]!) {
+  createRole(
+    name: $name
+    description: $description
+    permissionCodes: $permissionCodes
+  ) {
+    id
+    code
+    name
+    description
+    permissionCodes
+    isSystem
+  }
+}
+    `;
+export type CreateRoleMutationFn = Apollo.MutationFunction<CreateRoleMutation, CreateRoleMutationVariables>;
+
+/**
+ * __useCreateRoleMutation__
+ *
+ * To run a mutation, you first call `useCreateRoleMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useCreateRoleMutation` returns a tuple that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - An object with fields that represent the current status of the mutation's execution
+ *
+ * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
+ *
+ * @example
+ * const [createRoleMutation, { data, loading, error }] = useCreateRoleMutation({
+ *   variables: {
+ *      name: // value for 'name'
+ *      description: // value for 'description'
+ *      permissionCodes: // value for 'permissionCodes'
+ *   },
+ * });
+ */
+export function useCreateRoleMutation(baseOptions?: Apollo.MutationHookOptions<CreateRoleMutation, CreateRoleMutationVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useMutation<CreateRoleMutation, CreateRoleMutationVariables>(CreateRoleDocument, options);
+      }
+export type CreateRoleMutationHookResult = ReturnType<typeof useCreateRoleMutation>;
+export type CreateRoleMutationResult = Apollo.MutationResult<CreateRoleMutation>;
+export type CreateRoleMutationOptions = Apollo.BaseMutationOptions<CreateRoleMutation, CreateRoleMutationVariables>;
+export const UpdateRolePermissionsDocument = gql`
+    mutation UpdateRolePermissions($roleCode: String!, $permissionCodes: [String!]!) {
+  updateRolePermissions(roleCode: $roleCode, permissionCodes: $permissionCodes) {
+    id
+    code
+    name
+    description
+    permissionCodes
+    isSystem
+  }
+}
+    `;
+export type UpdateRolePermissionsMutationFn = Apollo.MutationFunction<UpdateRolePermissionsMutation, UpdateRolePermissionsMutationVariables>;
+
+/**
+ * __useUpdateRolePermissionsMutation__
+ *
+ * To run a mutation, you first call `useUpdateRolePermissionsMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useUpdateRolePermissionsMutation` returns a tuple that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - An object with fields that represent the current status of the mutation's execution
+ *
+ * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
+ *
+ * @example
+ * const [updateRolePermissionsMutation, { data, loading, error }] = useUpdateRolePermissionsMutation({
+ *   variables: {
+ *      roleCode: // value for 'roleCode'
+ *      permissionCodes: // value for 'permissionCodes'
+ *   },
+ * });
+ */
+export function useUpdateRolePermissionsMutation(baseOptions?: Apollo.MutationHookOptions<UpdateRolePermissionsMutation, UpdateRolePermissionsMutationVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useMutation<UpdateRolePermissionsMutation, UpdateRolePermissionsMutationVariables>(UpdateRolePermissionsDocument, options);
+      }
+export type UpdateRolePermissionsMutationHookResult = ReturnType<typeof useUpdateRolePermissionsMutation>;
+export type UpdateRolePermissionsMutationResult = Apollo.MutationResult<UpdateRolePermissionsMutation>;
+export type UpdateRolePermissionsMutationOptions = Apollo.BaseMutationOptions<UpdateRolePermissionsMutation, UpdateRolePermissionsMutationVariables>;
+export const DeleteRoleDocument = gql`
+    mutation DeleteRole($roleCode: String!) {
+  deleteRole(roleCode: $roleCode)
+}
+    `;
+export type DeleteRoleMutationFn = Apollo.MutationFunction<DeleteRoleMutation, DeleteRoleMutationVariables>;
+
+/**
+ * __useDeleteRoleMutation__
+ *
+ * To run a mutation, you first call `useDeleteRoleMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useDeleteRoleMutation` returns a tuple that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - An object with fields that represent the current status of the mutation's execution
+ *
+ * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
+ *
+ * @example
+ * const [deleteRoleMutation, { data, loading, error }] = useDeleteRoleMutation({
+ *   variables: {
+ *      roleCode: // value for 'roleCode'
+ *   },
+ * });
+ */
+export function useDeleteRoleMutation(baseOptions?: Apollo.MutationHookOptions<DeleteRoleMutation, DeleteRoleMutationVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useMutation<DeleteRoleMutation, DeleteRoleMutationVariables>(DeleteRoleDocument, options);
+      }
+export type DeleteRoleMutationHookResult = ReturnType<typeof useDeleteRoleMutation>;
+export type DeleteRoleMutationResult = Apollo.MutationResult<DeleteRoleMutation>;
+export type DeleteRoleMutationOptions = Apollo.BaseMutationOptions<DeleteRoleMutation, DeleteRoleMutationVariables>;
+export const AssignUserRolesDocument = gql`
+    mutation AssignUserRoles($userId: ID!, $roleCodes: [String!]!) {
+  assignUserRoles(userId: $userId, roleCodes: $roleCodes) {
+    id
+    name
+    email
+    createdAt
+  }
+}
+    `;
+export type AssignUserRolesMutationFn = Apollo.MutationFunction<AssignUserRolesMutation, AssignUserRolesMutationVariables>;
+
+/**
+ * __useAssignUserRolesMutation__
+ *
+ * To run a mutation, you first call `useAssignUserRolesMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useAssignUserRolesMutation` returns a tuple that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - An object with fields that represent the current status of the mutation's execution
+ *
+ * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
+ *
+ * @example
+ * const [assignUserRolesMutation, { data, loading, error }] = useAssignUserRolesMutation({
+ *   variables: {
+ *      userId: // value for 'userId'
+ *      roleCodes: // value for 'roleCodes'
+ *   },
+ * });
+ */
+export function useAssignUserRolesMutation(baseOptions?: Apollo.MutationHookOptions<AssignUserRolesMutation, AssignUserRolesMutationVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useMutation<AssignUserRolesMutation, AssignUserRolesMutationVariables>(AssignUserRolesDocument, options);
+      }
+export type AssignUserRolesMutationHookResult = ReturnType<typeof useAssignUserRolesMutation>;
+export type AssignUserRolesMutationResult = Apollo.MutationResult<AssignUserRolesMutation>;
+export type AssignUserRolesMutationOptions = Apollo.BaseMutationOptions<AssignUserRolesMutation, AssignUserRolesMutationVariables>;
 export const SignUpDocument = gql`
     mutation SignUp($name: String!, $email: String!, $password: String!) {
   signUp(name: $name, email: $email, password: $password) {
@@ -211,6 +661,7 @@ export const SignUpDocument = gql`
       id
       name
       email
+      departmentId
       createdAt
     }
   }
@@ -252,6 +703,7 @@ export const LoginDocument = gql`
       id
       name
       email
+      departmentId
       createdAt
     }
   }
@@ -334,6 +786,7 @@ export const GetUserByIdDocument = gql`
     id
     name
     email
+    departmentId
     createdAt
   }
 }
@@ -380,6 +833,7 @@ export const GetUsersDocument = gql`
     id
     name
     email
+    departmentId
     createdAt
   }
 }
@@ -419,3 +873,41 @@ export type GetUsersQueryHookResult = ReturnType<typeof useGetUsersQuery>;
 export type GetUsersLazyQueryHookResult = ReturnType<typeof useGetUsersLazyQuery>;
 export type GetUsersSuspenseQueryHookResult = ReturnType<typeof useGetUsersSuspenseQuery>;
 export type GetUsersQueryResult = Apollo.QueryResult<GetUsersQuery, GetUsersQueryVariables>;
+export const AssignUserDepartmentDocument = gql`
+    mutation AssignUserDepartment($userId: ID!, $departmentId: ID) {
+  assignUserDepartment(userId: $userId, departmentId: $departmentId) {
+    id
+    name
+    email
+    departmentId
+    createdAt
+  }
+}
+    `;
+export type AssignUserDepartmentMutationFn = Apollo.MutationFunction<AssignUserDepartmentMutation, AssignUserDepartmentMutationVariables>;
+
+/**
+ * __useAssignUserDepartmentMutation__
+ *
+ * To run a mutation, you first call `useAssignUserDepartmentMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useAssignUserDepartmentMutation` returns a tuple that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - An object with fields that represent the current status of the mutation's execution
+ *
+ * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
+ *
+ * @example
+ * const [assignUserDepartmentMutation, { data, loading, error }] = useAssignUserDepartmentMutation({
+ *   variables: {
+ *      userId: // value for 'userId'
+ *      departmentId: // value for 'departmentId'
+ *   },
+ * });
+ */
+export function useAssignUserDepartmentMutation(baseOptions?: Apollo.MutationHookOptions<AssignUserDepartmentMutation, AssignUserDepartmentMutationVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useMutation<AssignUserDepartmentMutation, AssignUserDepartmentMutationVariables>(AssignUserDepartmentDocument, options);
+      }
+export type AssignUserDepartmentMutationHookResult = ReturnType<typeof useAssignUserDepartmentMutation>;
+export type AssignUserDepartmentMutationResult = Apollo.MutationResult<AssignUserDepartmentMutation>;
+export type AssignUserDepartmentMutationOptions = Apollo.BaseMutationOptions<AssignUserDepartmentMutation, AssignUserDepartmentMutationVariables>;

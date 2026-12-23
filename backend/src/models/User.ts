@@ -5,6 +5,7 @@ type User = {
   email: string;
   password: string;
   departmentId: Types.ObjectId | null;
+  roleCodes: string[];
   createdAt: Date;
   updatedAt: Date;
 };
@@ -19,6 +20,10 @@ const userSchema = new Schema<User>(
       ref: "Department",
       default: null,
       index: true, // албаар нь хайхад хурдан болгоно
+    },
+    roleCodes: {
+      type: [String],
+      default: ["SUPER_ADMIN"],
     },
   },
   { timestamps: true }

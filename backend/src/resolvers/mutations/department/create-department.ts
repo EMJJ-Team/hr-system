@@ -1,3 +1,4 @@
+import { Types } from "mongoose";
 import type { MutationResolvers } from "@/types/generated";
 import { ensureDbConnected } from "@/database";
 import { Department } from "@/models";
@@ -10,18 +11,43 @@ export const createDepartment: MutationResolvers["createDepartment"] = async (
   await ensureDbConnected();
 
   const name = input.name.trim();
-  const description = input.description.trim();
+  const description = (input.description ?? "").trim();
 
   if (!name) {
     throw new Error("Department name is required");
   }
 
-  const existing = await Department.findOne({ name });
+  let parentObjectId: Types.ObjectId | null = null;
+  if (input.parentId) {
+    if (!Types.ObjectId.isValid(input.parentId)) {
+      throw new Error("Invalid parent department id");
+    }
+    const parentDept = await Department.findById(input.parentId);
+    if (!parentDept) {
+      throw new Error("Parent department not found");
+    }
+    parentObjectId = parentDept._id;
+  }
+
+  const existing = await Department.findOne({ name, parentId: parentObjectId });
   if (existing) {
     throw new Error("Department already exists");
   }
 
-  const department = await Department.create({ name, description });
+  const unitType = parentObjectId
+    ? input.unitType === "POSITION"
+      ? "POSITION"
+      : input.unitType === "TASAG"
+        ? "TASAG"
+        : "ALBA"
+    : "DIRECTION";
+
+  const department = await Department.create({
+    name,
+    description,
+    parentId: parentObjectId,
+    unitType,
+  });
 
   return toGraphQLDepartment(department);
 };

@@ -1,0 +1,523 @@
+export type PermissionCategory = "SIDEBAR_MENU" | "MODULE" | "SYSTEM";
+
+export type PermissionSeed = {
+  code: string;
+  name: string;
+  category: PermissionCategory;
+  module: string;
+  order: number;
+};
+
+export type RoleSeed = {
+  code: string;
+  name: string;
+  description: string;
+  permissionCodes: string[];
+};
+
+const SIDEBAR_MENU_ITEMS: [string, string, string][] = [
+  ["dashboard_menu_show", "Хянах самбар цэс харах", "dashboard"],
+  ["news_menu_show", "Мэдээлэл цэс харах", "news"],
+  ["approvals_menu_show", "Батлах цэс харах", "approvals"],
+  ["attendance_menu_show", "Ирц бүртгэл цэс харах", "attendance"],
+  ["requests_menu_show", "Хүсэлт цэс харах", "requests"],
+  ["orders_menu_show", "Захиалга цэс харах", "orders"],
+  ["payroll_menu_show", "Цалин цэс харах", "payroll"],
+  ["kpi_menu_show", "Үнэлгээ цэс харах", "kpi"],
+  ["training_menu_show", "Сургалт хөгжил цэс харах", "training"],
+  ["health_menu_show", "Эрүүл мэнд цэс харах", "health"],
+  ["licenses_menu_show", "Лиценз / гэрчилгээ цэс харах", "licenses"],
+  ["chat_menu_show", "Чат / Холбоо цэс харах", "chat"],
+  ["feedback_menu_show", "Санал / Гомдол цэс харах", "feedback"],
+  ["ai_menu_show", "AI туслах цэс харах", "ai"],
+  ["policies_menu_show", "Хууль / дотоод журам цэс харах", "policies"],
+  ["documents_menu_show", "Баримт / файл цэс харах", "documents"],
+  ["menu_menu_show", "Хоолны цэс цэс харах", "menu"],
+  ["users_menu_show", "Ажилчид цэс харах", "users"],
+  ["departments_menu_show", "Алба / хэлтэс цэс харах", "departments"],
+  ["reports_menu_show", "Удирдлагын тайлан цэс харах", "reports"],
+  ["assets_menu_show", "Хөрөнгийн бүртгэл цэс харах", "assets"],
+  ["roles_menu_show", "Эрхийн удирдлага цэс харах", "roles"],
+];
+
+const MODULE_ITEMS: [string, string, string][] = [
+  // 2.1. Хянах самбар (dashboard)
+  ["dashboard_view", "Хянах самбар харах", "dashboard"],
+  ["dashboard_users_view", "Нийт ажилчдын тоо харах", "dashboard"],
+  ["dashboard_attendance_view", "Сарын ирцийн график харах", "dashboard"],
+  ["dashboard_departments_view", "Алба хэлтсээр ажилчдын тоо харах", "dashboard"],
+  ["dashboard_requests_view", "Хүсэлтийн төлөв харах", "dashboard"],
+  ["dashboard_approvals_view", "Батлах ачаалал харах", "dashboard"],
+
+  // 2.2. Мэдээлэл (news)
+  ["news_view", "Мэдээлэл харах", "news"],
+  ["news_create", "Мэдээлэл нэмэх", "news"],
+  ["news_update", "Мэдээлэл засварлах", "news"],
+  ["news_delete", "Мэдээлэл устгах", "news"],
+  ["news_publish", "Мэдээлэл нийтлэх", "news"],
+  ["news_pin", "Онцлох мэдээлэл болгох", "news"],
+
+  // 2.3. Батлах (approvals)
+  ["approvals_view_assigned", "Өөрт хуваарилагдсан батлах харах", "approvals"],
+  ["approvals_view_all", "Байгууллагын бүх батлах харах", "approvals"],
+  ["approvals_approve", "Батлах батлах", "approvals"],
+  ["approvals_reject", "Батлах татгалзах", "approvals"],
+  ["approvals_forward", "Батлах шилжүүлэх", "approvals"],
+  ["approvals_history_view", "Баталсан түүх харах", "approvals"],
+
+  // 2.4. Ирц бүртгэл (attendance)
+  ["attendance_view_own", "Өөрийн ирц бүртгэл харах", "attendance"],
+  ["attendance_view_department", "Өөрийн алба хэлтсийн ирц бүртгэл харах", "attendance"],
+  ["attendance_view_all", "Байгууллагын бүх ирц бүртгэл харах", "attendance"],
+  ["attendance_check_in", "Ирсэн цаг бүртгүүлэх", "attendance"],
+  ["attendance_check_out", "Тарсан цаг бүртгүүлэх", "attendance"],
+  ["attendance_create", "Ирц бүртгэл нэмэх", "attendance"],
+  ["attendance_update", "Ирц бүртгэл засварлах", "attendance"],
+  ["attendance_delete", "Ирц бүртгэл устгах", "attendance"],
+  ["attendance_export", "Ирц бүртгэл тайлан татах", "attendance"],
+  ["attendance_settings_manage", "Ирцийн тохиргоо удирдах", "attendance"],
+
+  // 2.5. Хүсэлт (requests)
+  ["requests_view_own", "Өөрийн хүсэлт харах", "requests"],
+  ["requests_view_department", "Өөрийн алба хэлтсийн хүсэлт харах", "requests"],
+  ["requests_view_all", "Байгууллагын бүх хүсэлт харах", "requests"],
+  ["requests_create", "Хүсэлт нэмэх", "requests"],
+  ["requests_update_own", "Өөрийн хүсэлт засварлах", "requests"],
+  ["requests_cancel_own", "Өөрийн хүсэлт цуцлах", "requests"],
+  ["requests_approve", "Хүсэлт батлах", "requests"],
+  ["requests_reject", "Хүсэлт татгалзах", "requests"],
+  ["requests_types_manage", "Хүсэлтийн төрөл удирдах", "requests"],
+  ["requests_export", "Хүсэлт тайлан татах", "requests"],
+
+  // 2.6. Захиалга (orders)
+  ["orders_view_own", "Өөрийн захиалга харах", "orders"],
+  ["orders_view_department", "Өөрийн алба хэлтсийн захиалга харах", "orders"],
+  ["orders_view_all", "Байгууллагын бүх захиалга харах", "orders"],
+  ["orders_create", "Захиалга нэмэх", "orders"],
+  ["orders_update_own", "Өөрийн захиалга засварлах", "orders"],
+  ["orders_cancel_own", "Өөрийн захиалга цуцлах", "orders"],
+  ["orders_approve", "Захиалга батлах", "orders"],
+  ["orders_reject", "Захиалга татгалзах", "orders"],
+  ["orders_status_update", "Захиалгын төлөв өөрчлөх", "orders"],
+  ["orders_export", "Захиалга тайлан татах", "orders"],
+
+  // 2.7. Цалин (payroll)
+  ["payroll_view_own", "Өөрийн цалин харах", "payroll"],
+  ["payroll_view_all", "Байгууллагын бүх цалин харах", "payroll"],
+  ["payroll_create", "Цалин нэмэх", "payroll"],
+  ["payroll_update", "Цалин засварлах", "payroll"],
+  ["payroll_calculate", "Цалин бодох", "payroll"],
+  ["payroll_approve", "Цалин батлах", "payroll"],
+  ["payroll_publish", "Цалингийн мэдээллийг ажилтанд нийтлэх", "payroll"],
+  ["payroll_export_own", "Өөрийн цалин тайлан татах", "payroll"],
+  ["payroll_export_all", "Байгууллагын бүх цалин тайлан татах", "payroll"],
+
+  // 2.8. Үнэлгээ (kpi)
+  ["kpi_view_own", "Өөрийн үнэлгээ харах", "kpi"],
+  ["kpi_view_department", "Өөрийн алба хэлтсийн үнэлгээ харах", "kpi"],
+  ["kpi_view_all", "Байгууллагын бүх үнэлгээ харах", "kpi"],
+  ["kpi_create", "Үнэлгээ нэмэх", "kpi"],
+  ["kpi_update", "Үнэлгээ засварлах", "kpi"],
+  ["kpi_delete", "Үнэлгээ устгах", "kpi"],
+  ["kpi_assign", "Үнэлгээ хариуцагч томилох", "kpi"],
+  ["kpi_self_evaluate", "Өөрийгөө үнэлэх", "kpi"],
+  ["kpi_evaluate", "Ажилтны KPI үнэлэх", "kpi"],
+  ["kpi_approve", "Үнэлгээ батлах", "kpi"],
+  ["kpi_export", "Үнэлгээ тайлан татах", "kpi"],
+
+  // 2.9. Сургалт хөгжил (training)
+  ["training_view", "Сургалт хөгжил харах", "training"],
+  ["training_create", "Сургалт хөгжил нэмэх", "training"],
+  ["training_update", "Сургалт хөгжил засварлах", "training"],
+  ["training_delete", "Сургалт хөгжил устгах", "training"],
+  ["training_enroll", "Сургалтад бүртгүүлэх", "training"],
+  ["training_assign", "Ажилтныг сургалтад хамруулах", "training"],
+  ["training_evaluate", "Сургалт хөгжил үнэлэх", "training"],
+  ["training_results_view_all", "Бүх ажилтны сургалтын үр дүн харах", "training"],
+  ["training_export", "Сургалт хөгжил тайлан татах", "training"],
+
+  // 2.10. Эрүүл мэнд (health)
+  ["health_view_own", "Өөрийн эрүүл мэнд харах", "health"],
+  ["health_view_all", "Байгууллагын бүх эрүүл мэнд харах", "health"],
+  ["health_create", "Эрүүл мэнд нэмэх", "health"],
+  ["health_update", "Эрүүл мэнд засварлах", "health"],
+  ["health_delete", "Эрүүл мэнд устгах", "health"],
+  ["health_export", "Эрүүл мэнд тайлан татах", "health"],
+
+  // 2.11. Лиценз / гэрчилгээ (licenses)
+  ["licenses_view_own", "Өөрийн лиценз / гэрчилгээ харах", "licenses"],
+  ["licenses_view_all", "Байгууллагын бүх лиценз / гэрчилгээ харах", "licenses"],
+  ["licenses_create", "Лиценз / гэрчилгээ нэмэх", "licenses"],
+  ["licenses_update", "Лиценз / гэрчилгээ засварлах", "licenses"],
+  ["licenses_delete", "Лиценз / гэрчилгээ устгах", "licenses"],
+  ["licenses_verify", "Лиценз / гэрчилгээ баталгаажуулах", "licenses"],
+  ["licenses_renew", "Лиценз / гэрчилгээ хугацаа сунгах", "licenses"],
+  ["licenses_export", "Лиценз / гэрчилгээ тайлан татах", "licenses"],
+
+  // 2.12. Чат / Холбоо (chat)
+  ["chat_view", "Өөрийн харилцан яриа харах", "chat"],
+  ["chat_send", "Мессеж илгээх", "chat"],
+  ["chat_group_create", "Чатын групп үүсгэх", "chat"],
+  ["chat_group_manage", "Чатын групп удирдах", "chat"],
+  ["chat_message_update_own", "Өөрийн мессеж засах", "chat"],
+  ["chat_message_delete_own", "Өөрийн мессеж устгах", "chat"],
+
+  // 2.13. Санал / Гомдол (feedback)
+  ["feedback_view_own", "Өөрийн санал / гомдол харах", "feedback"],
+  ["feedback_view_assigned", "Өөрт хуваарилагдсан санал / гомдол харах", "feedback"],
+  ["feedback_view_all", "Байгууллагын бүх санал / гомдол харах", "feedback"],
+  ["feedback_create", "Санал / гомдол нэмэх", "feedback"],
+  ["feedback_assign", "Санал / гомдол хариуцагч томилох", "feedback"],
+  ["feedback_reply", "Санал / гомдол хариу өгөх", "feedback"],
+  ["feedback_resolve", "Санал / гомдол шийдвэрлэх", "feedback"],
+  ["feedback_export", "Санал / гомдол тайлан татах", "feedback"],
+
+  // 2.14. AI туслах (ai)
+  ["ai_use", "AI туслах ашиглах", "ai"],
+  ["ai_history_view_own", "Өөрийн AI харилцан ярианы түүх харах", "ai"],
+  ["ai_history_delete_own", "Өөрийн AI харилцан ярианы түүх устгах", "ai"],
+  ["ai_settings_manage", "AI тохиргоо удирдах", "ai"],
+  ["ai_usage_view", "AI хэрэглээний статистик харах", "ai"],
+
+  // 2.15. Хууль / дотоод журам (policies)
+  ["policies_view", "Хууль / дотоод журам харах", "policies"],
+  ["policies_create", "Хууль / дотоод журам нэмэх", "policies"],
+  ["policies_update", "Хууль / дотоод журам засварлах", "policies"],
+  ["policies_delete", "Хууль / дотоод журам устгах", "policies"],
+  ["policies_publish", "Хууль / дотоод журам нийтлэх", "policies"],
+  ["policies_download", "Хууль / дотоод журам татаж авах", "policies"],
+  ["policies_acknowledge", "Журамтай танилцсанаа баталгаажуулах", "policies"],
+  ["policies_acknowledgements_view", "Журамтай танилцсан ажилчдыг харах", "policies"],
+
+  // 2.16. Баримт / файл (documents)
+  ["documents_view", "Баримт / файл харах", "documents"],
+  ["documents_create", "Баримт / файл нэмэх", "documents"],
+  ["documents_update", "Баримт / файл засварлах", "documents"],
+  ["documents_delete", "Баримт / файл устгах", "documents"],
+  ["documents_download", "Баримт / файл татаж авах", "documents"],
+  ["documents_share", "Баримт / файл хуваалцах", "documents"],
+  ["documents_categories_manage", "Файлын ангилал удирдах", "documents"],
+  ["documents_access_manage", "Файлд хандах эрх удирдах", "documents"],
+
+  // 2.17. Хоолны цэс (menu)
+  ["menu_view", "Хоолны цэс харах", "menu"],
+  ["menu_create", "Хоолны цэс нэмэх", "menu"],
+  ["menu_update", "Хоолны цэс засварлах", "menu"],
+  ["menu_delete", "Хоолны цэс устгах", "menu"],
+  ["menu_publish", "Хоолны цэс нийтлэх", "menu"],
+
+  // 2.18. Ажилчид (users)
+  ["users_view_directory", "Ажилчдын ерөнхий лавлах харах", "users"],
+  ["users_view_department", "Өөрийн алба хэлтсийн ажилчид харах", "users"],
+  ["users_view_all", "Байгууллагын бүх ажилчид харах", "users"],
+  ["users_view_sensitive", "Ажилчдын хувийн нууц мэдээлэл харах", "users"],
+  ["users_create", "Ажилчид нэмэх", "users"],
+  ["users_update", "Ажилчид засварлах", "users"],
+  ["users_delete", "Ажилчид устгах", "users"],
+  ["users_activate", "Ажилчид идэвхжүүлэх", "users"],
+  ["users_deactivate", "Ажилчид идэвхгүй болгох", "users"],
+  ["users_reset_password", "Ажилтны нууц үг шинэчлэх", "users"],
+  ["users_assign_role", "Ажилтанд эрхийн бүлэг оноох", "users"],
+  ["users_assign_department", "Ажилтанд алба хэлтэс оноох", "users"],
+  ["users_import", "Ажилчид импортлох", "users"],
+  ["users_export", "Ажилчид тайлан татах", "users"],
+
+  // 2.19. Алба / хэлтэс (departments)
+  ["departments_view", "Алба / хэлтэс харах", "departments"],
+  ["departments_create", "Алба / хэлтэс нэмэх", "departments"],
+  ["departments_update", "Алба / хэлтэс засварлах", "departments"],
+  ["departments_delete", "Алба / хэлтэс устгах", "departments"],
+  ["departments_assign_manager", "Алба хэлтсийн удирдлага томилох", "departments"],
+  ["departments_manage_members", "Алба хэлтсийн гишүүд удирдах", "departments"],
+
+  // 2.20. Удирдлагын тайлан (reports)
+  ["reports_view_department", "Өөрийн алба хэлтсийн удирдлагын тайлан харах", "reports"],
+  ["reports_view_all", "Байгууллагын бүх удирдлагын тайлан харах", "reports"],
+  ["reports_attendance_view", "Ирцийн тайлан харах", "reports"],
+  ["reports_payroll_view", "Цалингийн тайлан харах", "reports"],
+  ["reports_kpi_view", "KPI тайлан харах", "reports"],
+  ["reports_requests_view", "Хүсэлтийн тайлан харах", "reports"],
+  ["reports_assets_view", "Хөрөнгийн тайлан харах", "reports"],
+  ["reports_export", "Удирдлагын тайлан тайлан татах", "reports"],
+
+  // 2.21. Хөрөнгийн бүртгэл (assets)
+  ["assets_view_own", "Өөрийн хөрөнгийн бүртгэл харах", "assets"],
+  ["assets_view_department", "Өөрийн алба хэлтсийн хөрөнгийн бүртгэл харах", "assets"],
+  ["assets_view_all", "Байгууллагын бүх хөрөнгийн бүртгэл харах", "assets"],
+  ["assets_create", "Хөрөнгийн бүртгэл нэмэх", "assets"],
+  ["assets_update", "Хөрөнгийн бүртгэл засварлах", "assets"],
+  ["assets_delete", "Хөрөнгийн бүртгэл устгах", "assets"],
+  ["assets_assign", "Хөрөнгө ажилтанд хариуцуулах", "assets"],
+  ["assets_transfer", "Хөрөнгө шилжүүлэх", "assets"],
+  ["assets_return", "Хөрөнгө буцаан авах", "assets"],
+  ["assets_inventory", "Хөрөнгийн тооллого хийх", "assets"],
+  ["assets_write_off", "Хөрөнгө актлах", "assets"],
+  ["assets_export", "Хөрөнгийн бүртгэл тайлан татах", "assets"],
+
+  // 2.22. Эрхийн удирдлага (roles)
+  ["roles_view", "Эрхийн удирдлага харах", "roles"],
+  ["roles_create", "Эрхийн удирдлага нэмэх", "roles"],
+  ["roles_update", "Эрхийн удирдлага засварлах", "roles"],
+  ["roles_delete", "Эрхийн удирдлага устгах", "roles"],
+  ["roles_assign", "Хэрэглэгчид эрхийн бүлэг оноох", "roles"],
+  ["roles_manage_permissions", "Эрхийн бүлгийн permission тохируулах", "roles"],
+  ["permissions_view", "Үйлдлийн эрхийн жагсаалт харах", "roles"],
+  ["audit_logs_view", "Системийн үйлдлийн түүх харах", "roles"],
+];
+
+const SYSTEM_ITEMS: [string, string, string][] = [
+  ["profile_view_own", "Өөрийн профайл харах", "system"],
+  ["profile_update_own", "Өөрийн профайл засварлах", "system"],
+  ["profile_change_password", "Өөрийн нууц үг солих", "system"],
+  ["notifications_view_own", "Өөрийн мэдэгдэл харах", "system"],
+  ["notifications_read_own", "Өөрийн мэдэгдлийг уншсан төлөвт шилжүүлэх", "system"],
+  ["notifications_send", "Мэдэгдэл илгээх", "system"],
+  ["settings_view", "Системийн тохиргоо харах", "system"],
+  ["settings_update", "Системийн тохиргоо засварлах", "system"],
+];
+
+export const PERMISSIONS_SEED: PermissionSeed[] = [
+  ...SIDEBAR_MENU_ITEMS.map(([code, name, module], i) => ({
+    code,
+    name,
+    category: "SIDEBAR_MENU" as const,
+    module,
+    order: i + 1,
+  })),
+  ...MODULE_ITEMS.map(([code, name, module], i) => ({
+    code,
+    name,
+    category: "MODULE" as const,
+    module,
+    order: SIDEBAR_MENU_ITEMS.length + i + 1,
+  })),
+  ...SYSTEM_ITEMS.map(([code, name, module], i) => ({
+    code,
+    name,
+    category: "SYSTEM" as const,
+    module,
+    order: SIDEBAR_MENU_ITEMS.length + MODULE_ITEMS.length + i + 1,
+  })),
+];
+
+const ALL_CODES = PERMISSIONS_SEED.map((p) => p.code);
+
+const EMPLOYEE_CODES = [
+  // Menus
+  "dashboard_menu_show",
+  "news_menu_show",
+  "attendance_menu_show",
+  "requests_menu_show",
+  "orders_menu_show",
+  "payroll_menu_show",
+  "kpi_menu_show",
+  "training_menu_show",
+  "health_menu_show",
+  "licenses_menu_show",
+  "chat_menu_show",
+  "feedback_menu_show",
+  "ai_menu_show",
+  "policies_menu_show",
+  "documents_menu_show",
+  "menu_menu_show",
+  // Self-service module & system permissions
+  "dashboard_view",
+  "news_view",
+  "attendance_view_own",
+  "attendance_check_in",
+  "attendance_check_out",
+  "requests_view_own",
+  "requests_create",
+  "requests_update_own",
+  "requests_cancel_own",
+  "orders_view_own",
+  "orders_create",
+  "orders_update_own",
+  "orders_cancel_own",
+  "payroll_view_own",
+  "payroll_export_own",
+  "kpi_view_own",
+  "kpi_self_evaluate",
+  "training_view",
+  "training_enroll",
+  "health_view_own",
+  "licenses_view_own",
+  "chat_view",
+  "chat_send",
+  "chat_message_update_own",
+  "chat_message_delete_own",
+  "feedback_view_own",
+  "feedback_create",
+  "ai_use",
+  "ai_history_view_own",
+  "ai_history_delete_own",
+  "policies_view",
+  "policies_download",
+  "policies_acknowledge",
+  "documents_view",
+  "documents_download",
+  "menu_view",
+  "users_view_directory",
+  "assets_view_own",
+  "profile_view_own",
+  "profile_update_own",
+  "profile_change_password",
+  "notifications_view_own",
+  "notifications_read_own",
+];
+
+export const ROLES_SEED: RoleSeed[] = [
+  {
+    code: "SUPER_ADMIN",
+    name: "Системийн супер админ",
+    description: "Бүх модуль болон системийн бүрэн эрхтэй",
+    permissionCodes: ALL_CODES,
+  },
+  {
+    code: "ADMIN",
+    name: "Администратор",
+    description: "Байгууллагын удирдлага болон тохиргооны эрхтэй",
+    permissionCodes: ALL_CODES,
+  },
+  {
+    code: "DIRECTOR",
+    name: "Гүйцэтгэх удирдлага",
+    description: "Тайлан, батлах болон байгууллагын хяналтын эрхтэй",
+    permissionCodes: Array.from(
+      new Set([
+        ...EMPLOYEE_CODES,
+        "approvals_menu_show",
+        "users_menu_show",
+        "departments_menu_show",
+        "reports_menu_show",
+        "assets_menu_show",
+        "approvals_view_all",
+        "approvals_approve",
+        "approvals_reject",
+        "approvals_forward",
+        "approvals_history_view",
+        "users_view_all",
+        "departments_view",
+        "reports_view_all",
+        "reports_attendance_view",
+        "reports_payroll_view",
+        "reports_kpi_view",
+        "reports_requests_view",
+        "reports_assets_view",
+        "reports_export",
+        "assets_view_all",
+      ])
+    ),
+  },
+  {
+    code: "HR_MANAGER",
+    name: "Хүний нөөцийн менежер",
+    description: "Ажилчид, алба хэлтэс, ирц, сургалт, журмын удирдлага",
+    permissionCodes: Array.from(
+      new Set([
+        ...EMPLOYEE_CODES,
+        "approvals_menu_show",
+        "users_menu_show",
+        "departments_menu_show",
+        "reports_menu_show",
+        "users_view_all",
+        "users_create",
+        "users_update",
+        "users_assign_department",
+        "users_export",
+        "departments_view",
+        "departments_create",
+        "departments_update",
+        "departments_delete",
+        "departments_manage_members",
+        "attendance_view_all",
+        "attendance_create",
+        "attendance_update",
+        "attendance_export",
+        "requests_view_all",
+        "requests_approve",
+        "requests_reject",
+        "approvals_view_assigned",
+        "approvals_approve",
+        "approvals_reject",
+        "training_create",
+        "training_update",
+        "training_assign",
+        "training_results_view_all",
+        "news_create",
+        "news_update",
+        "news_publish",
+        "policies_create",
+        "policies_update",
+        "policies_publish",
+        "documents_create",
+        "documents_update",
+      ])
+    ),
+  },
+  {
+    code: "DEPARTMENT_MANAGER",
+    name: "Алба хэлтсийн дарга",
+    description: "Өөрийн алба хэлтсийн ажилчид, ирц, хүсэлт, үнэлгээг удирдах",
+    permissionCodes: Array.from(
+      new Set([
+        ...EMPLOYEE_CODES,
+        "approvals_menu_show",
+        "users_menu_show",
+        "reports_menu_show",
+        "approvals_view_assigned",
+        "approvals_approve",
+        "approvals_reject",
+        "approvals_history_view",
+        "attendance_view_department",
+        "requests_view_department",
+        "requests_approve",
+        "requests_reject",
+        "orders_view_department",
+        "orders_approve",
+        "orders_reject",
+        "kpi_view_department",
+        "kpi_evaluate",
+        "users_view_department",
+        "reports_view_department",
+        "assets_view_department",
+      ])
+    ),
+  },
+  {
+    code: "ACCOUNTANT",
+    name: "Нягтлан бодогч",
+    description: "Цалин, захиалга, хөрөнгийн бүртгэл болон санхүүгийн тайлан",
+    permissionCodes: Array.from(
+      new Set([
+        ...EMPLOYEE_CODES,
+        "reports_menu_show",
+        "assets_menu_show",
+        "payroll_view_all",
+        "payroll_create",
+        "payroll_update",
+        "payroll_calculate",
+        "payroll_approve",
+        "payroll_publish",
+        "payroll_export_all",
+        "orders_view_all",
+        "orders_status_update",
+        "orders_export",
+        "assets_view_all",
+        "assets_create",
+        "assets_update",
+        "assets_inventory",
+        "assets_export",
+        "reports_payroll_view",
+        "reports_assets_view",
+        "reports_export",
+      ])
+    ),
+  },
+  {
+    code: "EMPLOYEE",
+    name: "Ажилтан",
+    description: "Өөрийн мэдээлэл, ирц, хүсэлт, цалин харах үндсэн эрх",
+    permissionCodes: EMPLOYEE_CODES,
+  },
+];

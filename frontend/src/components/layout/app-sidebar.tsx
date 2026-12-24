@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { LucideIcon } from "lucide-react";
@@ -26,6 +27,8 @@ import {
   Shield,
   Building2,
   ClipboardCheck,
+  ChevronDown,
+  ChevronRight,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -106,6 +109,24 @@ const navSections: NavSection[] = [
 
 export function AppSidebar() {
   const pathname = usePathname();
+  const [openSections, setOpenSections] = useState<Record<string, boolean>>(() => {
+    const initial: Record<string, boolean> = {};
+    for (const section of navSections) {
+      if (!section.title) continue;
+      const hasActive = section.items.some(
+        (item) => pathname === item.href || pathname.startsWith(`${item.href}/`)
+      );
+      initial[section.title] = hasActive;
+    }
+    return initial;
+  });
+
+  function toggleSection(title: string) {
+    setOpenSections((prev) => ({
+      ...prev,
+      [title]: !prev[title],
+    }));
+  }
 
   return (
     <aside className="flex w-[260px] shrink-0 flex-col border-r border-sidebar-border bg-sidebar text-sidebar-foreground">
@@ -115,46 +136,73 @@ export function AppSidebar() {
       </div>
 
       <ScrollArea className="flex-1 px-3">
-        <nav className="flex flex-col gap-4 py-3 pb-4">
-          {navSections.map((section, idx) => (
-            <div key={section.title ?? `top-${idx}`} className="grid gap-0.5">
-              {section.title ? (
-                <p className="px-3 pb-1 pt-2 text-[11px] font-medium tracking-wide text-muted-foreground">
-                  {section.title}
-                </p>
-              ) : null}
-              {section.items.map(({ href, label, icon: Icon, badge }) => {
-                const active = pathname === href || pathname.startsWith(`${href}/`);
-                return (
-                  <Link
-                    key={href}
-                    href={href}
+        <nav className="flex flex-col gap-2 py-3 pb-4">
+          {navSections.map((section, idx) => {
+            const isCollapsible = Boolean(section.title);
+            const hasActiveChild = section.items.some(
+              (item) => pathname === item.href || pathname.startsWith(`${item.href}/`)
+            );
+            const isOpen = !isCollapsible
+              ? true
+              : (openSections[section.title as string] ?? hasActiveChild);
+
+            return (
+              <div key={section.title ?? `top-${idx}`} className="grid gap-0.5">
+                {section.title ? (
+                  <button
+                    type="button"
+                    onClick={() => toggleSection(section.title as string)}
                     className={cn(
-                      "flex items-center gap-2.5 rounded-md px-3 py-2 text-sm transition-colors",
-                      active
-                        ? "bg-sidebar-primary text-sidebar-primary-foreground"
-                        : "text-sidebar-foreground/80 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+                      "flex w-full items-center justify-between rounded-md px-3 py-1.5 text-[11px] font-semibold tracking-wide transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
+                      hasActiveChild ? "text-sidebar-foreground" : "text-muted-foreground"
                     )}
                   >
-                    <Icon className="size-4 shrink-0 opacity-80" />
-                    <span className="min-w-0 flex-1 truncate">{label}</span>
-                    {badge != null && badge > 0 ? (
-                      <span
-                        className={cn(
-                          "inline-flex min-w-5 items-center justify-center rounded-full px-1.5 text-[11px] font-medium",
-                          active
-                            ? "bg-sidebar-primary-foreground/20 text-sidebar-primary-foreground"
-                            : "bg-primary text-primary-foreground"
-                        )}
-                      >
-                        {badge}
-                      </span>
-                    ) : null}
-                  </Link>
-                );
-              })}
-            </div>
-          ))}
+                    <span>{section.title}</span>
+                    {isOpen ? (
+                      <ChevronDown className="size-3.5 opacity-70" />
+                    ) : (
+                      <ChevronRight className="size-3.5 opacity-70" />
+                    )}
+                  </button>
+                ) : null}
+
+                {isOpen ? (
+                  <div className={cn("grid gap-0.5", isCollapsible && "pl-1")}>
+                    {section.items.map(({ href, label, icon: Icon, badge }) => {
+                      const active = pathname === href || pathname.startsWith(`${href}/`);
+                      return (
+                        <Link
+                          key={href}
+                          href={href}
+                          className={cn(
+                            "flex items-center gap-2.5 rounded-md px-3 py-2 text-sm transition-colors",
+                            active
+                              ? "bg-sidebar-primary text-sidebar-primary-foreground"
+                              : "text-sidebar-foreground/80 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+                          )}
+                        >
+                          <Icon className="size-4 shrink-0 opacity-80" />
+                          <span className="min-w-0 flex-1 truncate">{label}</span>
+                          {badge != null && badge > 0 ? (
+                            <span
+                              className={cn(
+                                "inline-flex min-w-5 items-center justify-center rounded-full px-1.5 text-[11px] font-medium",
+                                active
+                                  ? "bg-sidebar-primary-foreground/20 text-sidebar-primary-foreground"
+                                  : "bg-primary text-primary-foreground"
+                              )}
+                            >
+                              {badge}
+                            </span>
+                          ) : null}
+                        </Link>
+                      );
+                    })}
+                  </div>
+                ) : null}
+              </div>
+            );
+          })}
         </nav>
       </ScrollArea>
     </aside>

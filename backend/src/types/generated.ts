@@ -31,18 +31,25 @@ export type Department = {
   description: Scalars['String']['output'];
   id: Scalars['ID']['output'];
   name: Scalars['String']['output'];
+  parentId?: Maybe<Scalars['ID']['output']>;
+  unitType: Scalars['String']['output'];
   updatedAt: Scalars['Date']['output'];
 };
 
 export type Mutation = {
   __typename?: 'Mutation';
   assignUserDepartment: User;
+  assignUserRoles: User;
   createDepartment: Department;
+  createRole: Role;
   createUser: User;
   deleteDepartment: Scalars['Boolean']['output'];
+  deleteRole: Scalars['Boolean']['output'];
   login: AuthPayload;
+  seedPermissions: Scalars['Boolean']['output'];
   signUp: AuthPayload;
   updateDepartment: Department;
+  updateRolePermissions: Role;
 };
 
 
@@ -52,8 +59,21 @@ export type MutationAssignUserDepartmentArgs = {
 };
 
 
+export type MutationAssignUserRolesArgs = {
+  roleCodes: Array<Scalars['String']['input']>;
+  userId: Scalars['ID']['input'];
+};
+
+
 export type MutationCreateDepartmentArgs = {
   input: CreateDepartmentInput;
+};
+
+
+export type MutationCreateRoleArgs = {
+  description?: InputMaybe<Scalars['String']['input']>;
+  name: Scalars['String']['input'];
+  permissionCodes: Array<Scalars['String']['input']>;
 };
 
 
@@ -64,6 +84,11 @@ export type MutationCreateUserArgs = {
 
 export type MutationDeleteDepartmentArgs = {
   id: Scalars['ID']['input'];
+};
+
+
+export type MutationDeleteRoleArgs = {
+  roleCode: Scalars['String']['input'];
 };
 
 
@@ -85,10 +110,30 @@ export type MutationUpdateDepartmentArgs = {
   input: UpdateDepartmentInput;
 };
 
+
+export type MutationUpdateRolePermissionsArgs = {
+  permissionCodes: Array<Scalars['String']['input']>;
+  roleCode: Scalars['String']['input'];
+};
+
+export type Permission = {
+  __typename?: 'Permission';
+  category: Scalars['String']['output'];
+  code: Scalars['String']['output'];
+  id: Scalars['ID']['output'];
+  module: Scalars['String']['output'];
+  name: Scalars['String']['output'];
+  order: Scalars['Int']['output'];
+};
+
 export type Query = {
   __typename?: 'Query';
   getDepartmentById?: Maybe<Department>;
   getDepartments: Array<Department>;
+  getMenuPermissions: Array<Permission>;
+  getMyPermissions: Array<Permission>;
+  getPermissions: Array<Permission>;
+  getRoles: Array<Role>;
   getUserById: User;
   getUsers: Array<User>;
 };
@@ -99,8 +144,24 @@ export type QueryGetDepartmentByIdArgs = {
 };
 
 
+export type QueryGetPermissionsArgs = {
+  category?: InputMaybe<Scalars['String']['input']>;
+  module?: InputMaybe<Scalars['String']['input']>;
+};
+
+
 export type QueryGetUserByIdArgs = {
   userId: Scalars['ID']['input'];
+};
+
+export type Role = {
+  __typename?: 'Role';
+  code: Scalars['String']['output'];
+  description: Scalars['String']['output'];
+  id: Scalars['ID']['output'];
+  isSystem: Scalars['Boolean']['output'];
+  name: Scalars['String']['output'];
+  permissionCodes: Array<Scalars['String']['output']>;
 };
 
 export type UpdateUserInput = {
@@ -123,11 +184,15 @@ export type User = {
 export type CreateDepartmentInput = {
   description: Scalars['String']['input'];
   name: Scalars['String']['input'];
+  parentId?: InputMaybe<Scalars['ID']['input']>;
+  unitType?: InputMaybe<Scalars['String']['input']>;
 };
 
 export type UpdateDepartmentInput = {
   description?: InputMaybe<Scalars['String']['input']>;
   name?: InputMaybe<Scalars['String']['input']>;
+  parentId?: InputMaybe<Scalars['ID']['input']>;
+  unitType?: InputMaybe<Scalars['String']['input']>;
 };
 
 
@@ -205,8 +270,11 @@ export type ResolversTypes = {
   Date: ResolverTypeWrapper<Scalars['Date']['output']>;
   Department: ResolverTypeWrapper<Department>;
   ID: ResolverTypeWrapper<Scalars['ID']['output']>;
+  Int: ResolverTypeWrapper<Scalars['Int']['output']>;
   Mutation: ResolverTypeWrapper<Record<PropertyKey, never>>;
+  Permission: ResolverTypeWrapper<Permission>;
   Query: ResolverTypeWrapper<Record<PropertyKey, never>>;
+  Role: ResolverTypeWrapper<Role>;
   String: ResolverTypeWrapper<Scalars['String']['output']>;
   UpdateUserInput: UpdateUserInput;
   User: ResolverTypeWrapper<User>;
@@ -222,8 +290,11 @@ export type ResolversParentTypes = {
   Date: Scalars['Date']['output'];
   Department: Department;
   ID: Scalars['ID']['output'];
+  Int: Scalars['Int']['output'];
   Mutation: Record<PropertyKey, never>;
+  Permission: Permission;
   Query: Record<PropertyKey, never>;
+  Role: Role;
   String: Scalars['String']['output'];
   UpdateUserInput: UpdateUserInput;
   User: User;
@@ -245,24 +316,53 @@ export type DepartmentResolvers<ContextType = Context, ParentType extends Resolv
   description?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
   name?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  parentId?: Resolver<Maybe<ResolversTypes['ID']>, ParentType, ContextType>;
+  unitType?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   updatedAt?: Resolver<ResolversTypes['Date'], ParentType, ContextType>;
 };
 
 export type MutationResolvers<ContextType = Context, ParentType extends ResolversParentTypes['Mutation'] = ResolversParentTypes['Mutation']> = {
   assignUserDepartment?: Resolver<ResolversTypes['User'], ParentType, ContextType, RequireFields<MutationAssignUserDepartmentArgs, 'userId'>>;
+  assignUserRoles?: Resolver<ResolversTypes['User'], ParentType, ContextType, RequireFields<MutationAssignUserRolesArgs, 'roleCodes' | 'userId'>>;
   createDepartment?: Resolver<ResolversTypes['Department'], ParentType, ContextType, RequireFields<MutationCreateDepartmentArgs, 'input'>>;
+  createRole?: Resolver<ResolversTypes['Role'], ParentType, ContextType, RequireFields<MutationCreateRoleArgs, 'name' | 'permissionCodes'>>;
   createUser?: Resolver<ResolversTypes['User'], ParentType, ContextType, RequireFields<MutationCreateUserArgs, 'input'>>;
   deleteDepartment?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationDeleteDepartmentArgs, 'id'>>;
+  deleteRole?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationDeleteRoleArgs, 'roleCode'>>;
   login?: Resolver<ResolversTypes['AuthPayload'], ParentType, ContextType, RequireFields<MutationLoginArgs, 'email' | 'password'>>;
+  seedPermissions?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
   signUp?: Resolver<ResolversTypes['AuthPayload'], ParentType, ContextType, RequireFields<MutationSignUpArgs, 'email' | 'name' | 'password'>>;
   updateDepartment?: Resolver<ResolversTypes['Department'], ParentType, ContextType, RequireFields<MutationUpdateDepartmentArgs, 'id' | 'input'>>;
+  updateRolePermissions?: Resolver<ResolversTypes['Role'], ParentType, ContextType, RequireFields<MutationUpdateRolePermissionsArgs, 'permissionCodes' | 'roleCode'>>;
+};
+
+export type PermissionResolvers<ContextType = Context, ParentType extends ResolversParentTypes['Permission'] = ResolversParentTypes['Permission']> = {
+  category?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  code?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
+  module?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  name?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  order?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
 };
 
 export type QueryResolvers<ContextType = Context, ParentType extends ResolversParentTypes['Query'] = ResolversParentTypes['Query']> = {
   getDepartmentById?: Resolver<Maybe<ResolversTypes['Department']>, ParentType, ContextType, RequireFields<QueryGetDepartmentByIdArgs, 'id'>>;
   getDepartments?: Resolver<Array<ResolversTypes['Department']>, ParentType, ContextType>;
+  getMenuPermissions?: Resolver<Array<ResolversTypes['Permission']>, ParentType, ContextType>;
+  getMyPermissions?: Resolver<Array<ResolversTypes['Permission']>, ParentType, ContextType>;
+  getPermissions?: Resolver<Array<ResolversTypes['Permission']>, ParentType, ContextType, Partial<QueryGetPermissionsArgs>>;
+  getRoles?: Resolver<Array<ResolversTypes['Role']>, ParentType, ContextType>;
   getUserById?: Resolver<ResolversTypes['User'], ParentType, ContextType, RequireFields<QueryGetUserByIdArgs, 'userId'>>;
   getUsers?: Resolver<Array<ResolversTypes['User']>, ParentType, ContextType>;
+};
+
+export type RoleResolvers<ContextType = Context, ParentType extends ResolversParentTypes['Role'] = ResolversParentTypes['Role']> = {
+  code?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  description?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
+  isSystem?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
+  name?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  permissionCodes?: Resolver<Array<ResolversTypes['String']>, ParentType, ContextType>;
 };
 
 export type UserResolvers<ContextType = Context, ParentType extends ResolversParentTypes['User'] = ResolversParentTypes['User']> = {
@@ -279,7 +379,9 @@ export type Resolvers<ContextType = Context> = {
   Date?: GraphQLScalarType;
   Department?: DepartmentResolvers<ContextType>;
   Mutation?: MutationResolvers<ContextType>;
+  Permission?: PermissionResolvers<ContextType>;
   Query?: QueryResolvers<ContextType>;
+  Role?: RoleResolvers<ContextType>;
   User?: UserResolvers<ContextType>;
 };
 

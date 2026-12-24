@@ -5,6 +5,7 @@ mutation SignUp($name: String!, $email: String!, $password: String!) {
       id
       name
       email
+      departmentId
       createdAt
     }
   }
@@ -16,6 +17,7 @@ mutation Login($email: String!, $password: String!) {
       id
       name
       email
+      departmentId
       createdAt
     }
   }
@@ -41,6 +43,7 @@ query GetUserById($userId: ID!) {
     id
     name
     email
+    departmentId
     createdAt
   }
 }
@@ -49,6 +52,16 @@ query GetUsers {
     id
     name
     email
+    departmentId
+    createdAt
+  }
+}
+mutation AssignUserDepartment($userId: ID!, $departmentId: ID) {
+  assignUserDepartment(userId: $userId, departmentId: $departmentId) {
+    id
+    name
+    email
+    departmentId
     createdAt
   }
 }

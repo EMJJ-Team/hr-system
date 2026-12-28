@@ -31,7 +31,7 @@ export function DashboardView() {
             <p className="text-3xl font-semibold">{loading ? "…" : userCount}</p>
             <Link href="/users" className="mt-4 inline-block">
               <Button variant="outline" size="sm">
-                Ажилчид руу очих
+                Ажилтнууд руу очих
               </Button>
             </Link>
           </CardContent>

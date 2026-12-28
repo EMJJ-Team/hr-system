@@ -1,14 +1,24 @@
 import { Types } from "mongoose";
 import type { MutationResolvers } from "@/types/generated";
 import { ensureDbConnected } from "@/database";
+import { requireAnyPermission } from "@/lib/check-permission";
 import { Department, User } from "@/models";
 import { toGraphQLUser } from "@/utils/utils";
 
 export const assignUserDepartment: MutationResolvers["assignUserDepartment"] = async (
   _parent,
-  { userId, departmentId }
+  { userId, departmentId },
+  context
 ) => {
   await ensureDbConnected();
+
+  if (context.userId && context.userId !== userId) {
+    await requireAnyPermission(
+      context.userId,
+      ["users_assign_department", "users_update"],
+      "Танд бусдын алба, албан тушаалыг засах эрх байхгүй байна"
+    );
+  }
 
   if (!Types.ObjectId.isValid(userId)) {
     throw new Error("Invalid user id");

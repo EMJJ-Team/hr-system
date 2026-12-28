@@ -8,6 +8,7 @@ import {
   useState,
 } from "react";
 import { mockDailyNews, type NewsItem } from "@/lib/mock-news";
+import { toast } from "react-toastify";
 import {
   mockNotifications,
   type NotificationItem,
@@ -82,6 +83,7 @@ export function ContentProvider({ children }: { children: React.ReactNode }) {
       tab: input.tab,
     };
     setNotifications((prev) => [item, ...prev]);
+    toast.info(`${item.name} ${item.action}${item.target ? ` · ${item.target}` : ""}`);
     return item;
   }, []);
 
@@ -93,6 +95,7 @@ export function ContentProvider({ children }: { children: React.ReactNode }) {
 
   const markAllNotificationsRead = useCallback(() => {
     setNotifications((prev) => prev.map((n) => ({ ...n, read: true })));
+    toast.success("Бүх мэдэгдлийг уншсан болголоо");
   }, []);
 
   const value = useMemo(

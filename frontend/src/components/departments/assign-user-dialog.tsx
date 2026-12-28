@@ -53,7 +53,7 @@ export function AssignUserDialog({
         <DialogHeader>
           <DialogTitle>Албан тушаалд ажилтан нэмэх</DialogTitle>
           <DialogDescription>
-            {dept ? `"${dept.name}" албан тушаалд харьяалагдах ажилчдыг сонгоно уу` : ""}
+            {dept ? `"${dept.name}" албан тушаалд харьяалагдах ажилтнуудыг сонгоно уу` : ""}
           </DialogDescription>
         </DialogHeader>
 

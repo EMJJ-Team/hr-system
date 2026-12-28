@@ -27,6 +27,7 @@ export default function SignUpPage() {
   const { signUp, loading } = useAuth();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
+  const [phone, setPhone] = useState("");
   const [password, setPassword] = useState("");
 
   async function onSubmit(e: FormEvent) {
@@ -38,7 +39,7 @@ export default function SignUpPage() {
     }
 
     try {
-      const user = await signUp(name.trim(), email.trim(), password);
+      const user = await signUp(name.trim(), email.trim(), password, phone.trim());
       toast.success(`Тавтай морил, ${user.name}!`);
       router.push("/dashboard");
     } catch (error) {
@@ -76,6 +77,17 @@ export default function SignUpPage() {
                 onChange={(e) => setEmail(e.target.value)}
                 required
                 autoComplete="email"
+              />
+            </div>
+            <div className="grid gap-2">
+              <Label htmlFor="phone">Утасны дугаар</Label>
+              <Input
+                id="phone"
+                type="tel"
+                placeholder="9911-2233"
+                value={phone}
+                onChange={(e) => setPhone(e.target.value)}
+                autoComplete="tel"
               />
             </div>
             <div className="grid gap-2">

@@ -31,12 +31,14 @@ import {
   ChevronRight,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { usePermissions } from "@/hooks/use-permissions";
 import { ScrollArea } from "@/components/ui/scroll-area";
 
 type NavItem = {
   href: string;
   label: string;
   icon: LucideIcon;
+  permission: string;
   badge?: number;
 };
 
@@ -51,12 +53,23 @@ const PENDING_APPROVALS = 3;
 const navSections: NavSection[] = [
   {
     items: [
-      { href: "/dashboard", label: "Хянах самбар", icon: LayoutDashboard },
-      { href: "/news", label: "Мэдээлэл", icon: Newspaper },
+      {
+        href: "/dashboard",
+        label: "Хянах самбар",
+        icon: LayoutDashboard,
+        permission: "dashboard_menu_show",
+      },
+      {
+        href: "/news",
+        label: "Мэдээлэл",
+        icon: Newspaper,
+        permission: "news_menu_show",
+      },
       {
         href: "/approvals",
         label: "Батлах",
         icon: ClipboardCheck,
+        permission: "approvals_menu_show",
         badge: PENDING_APPROVALS,
       },
     ],
@@ -64,51 +77,147 @@ const navSections: NavSection[] = [
   {
     title: "АЖИЛ",
     items: [
-      { href: "/modules/attendance", label: "Ирц бүртгэл", icon: Timer },
-      { href: "/modules/requests", label: "Хүсэлт гаргах", icon: FilePenLine },
-      { href: "/modules/orders", label: "Захиалга", icon: ShoppingCart },
+      {
+        href: "/modules/attendance",
+        label: "Ирц бүртгэл",
+        icon: Timer,
+        permission: "attendance_menu_show",
+      },
+      {
+        href: "/modules/requests",
+        label: "Хүсэлт гаргах",
+        icon: FilePenLine,
+        permission: "requests_menu_show",
+      },
+      {
+        href: "/modules/orders",
+        label: "Захиалга",
+        icon: ShoppingCart,
+        permission: "orders_menu_show",
+      },
     ],
   },
   {
     title: "МИНИЙ",
     items: [
-      { href: "/modules/payroll", label: "Цалин", icon: CircleDollarSign },
-      { href: "/modules/kpi", label: "Үнэлгээ (KPI)", icon: Star },
-      { href: "/modules/training", label: "Сургалт хөгжил", icon: GraduationCap },
-      { href: "/modules/health", label: "Эрүүл мэнд", icon: Cross },
-      { href: "/modules/licenses", label: "Лиценз / гэрчилгээ", icon: IdCard },
+      {
+        href: "/modules/payroll",
+        label: "Цалин",
+        icon: CircleDollarSign,
+        permission: "payroll_menu_show",
+      },
+      {
+        href: "/modules/kpi",
+        label: "Үнэлгээ (KPI)",
+        icon: Star,
+        permission: "kpi_menu_show",
+      },
+      {
+        href: "/modules/training",
+        label: "Сургалт хөгжил",
+        icon: GraduationCap,
+        permission: "training_menu_show",
+      },
+      {
+        href: "/modules/health",
+        label: "Эрүүл мэнд",
+        icon: Cross,
+        permission: "health_menu_show",
+      },
+      {
+        href: "/modules/licenses",
+        label: "Лиценз / гэрчилгээ",
+        icon: IdCard,
+        permission: "licenses_menu_show",
+      },
     ],
   },
   {
     title: "ХАРИЛЦАА",
     items: [
-      { href: "/modules/chat", label: "Чат / Холбоо", icon: MessagesSquare },
-      { href: "/modules/feedback", label: "Санал / Гомдол", icon: MessageSquare },
-      { href: "/modules/ai", label: "AI туслах", icon: Sparkles },
+      {
+        href: "/modules/chat",
+        label: "Чат / Холбоо",
+        icon: MessagesSquare,
+        permission: "chat_menu_show",
+      },
+      {
+        href: "/modules/feedback",
+        label: "Санал / Гомдол",
+        icon: MessageSquare,
+        permission: "feedback_menu_show",
+      },
+      {
+        href: "/modules/ai",
+        label: "AI туслах",
+        icon: Sparkles,
+        permission: "ai_menu_show",
+      },
     ],
   },
   {
     title: "БАЙГУУЛЛАГА",
     items: [
-      { href: "/modules/policies", label: "Хууль / дотоод журам", icon: Scale },
-      { href: "/modules/documents", label: "Баримт / файл", icon: Folder },
-      { href: "/modules/menu", label: "Хоолны цэс", icon: UtensilsCrossed },
+      {
+        href: "/modules/policies",
+        label: "Хууль / дотоод журам",
+        icon: Scale,
+        permission: "policies_menu_show",
+      },
+      {
+        href: "/modules/documents",
+        label: "Баримт / файл",
+        icon: Folder,
+        permission: "documents_menu_show",
+      },
+      {
+        href: "/modules/menu",
+        label: "Хоолны цэс",
+        icon: UtensilsCrossed,
+        permission: "menu_menu_show",
+      },
     ],
   },
   {
     title: "УДИРДЛАГА",
     items: [
-      { href: "/users", label: "Ажилчид", icon: List },
-      { href: "/admin/departments", label: "Алба / хэлтэс", icon: Building2 },
-      { href: "/modules/reports", label: "Удирдлагын тайлан", icon: BarChart3 },
-      { href: "/modules/assets", label: "Хөрөнгийн бүртгэл", icon: Package },
-      { href: "/admin/roles", label: "Эрхүүд", icon: Shield },
+      {
+        href: "/users",
+        label: "Ажилтнууд",
+        icon: List,
+        permission: "users_menu_show",
+      },
+      {
+        href: "/admin/departments",
+        label: "Алба / хэлтэс",
+        icon: Building2,
+        permission: "departments_menu_show",
+      },
+      {
+        href: "/modules/reports",
+        label: "Удирдлагын тайлан",
+        icon: BarChart3,
+        permission: "reports_menu_show",
+      },
+      {
+        href: "/modules/assets",
+        label: "Хөрөнгийн бүртгэл",
+        icon: Package,
+        permission: "assets_menu_show",
+      },
+      {
+        href: "/admin/roles",
+        label: "Эрхүүд",
+        icon: Shield,
+        permission: "roles_menu_show",
+      },
     ],
   },
 ];
 
 export function AppSidebar() {
   const pathname = usePathname();
+  const { can, loading: permsLoading } = usePermissions();
   const [openSections, setOpenSections] = useState<Record<string, boolean>>(() => {
     const initial: Record<string, boolean> = {};
     for (const section of navSections) {
@@ -128,6 +237,15 @@ export function AppSidebar() {
     }));
   }
 
+  const visibleSections = permsLoading
+    ? []
+    : navSections
+        .map((section) => ({
+          ...section,
+          items: section.items.filter((item) => can(item.permission)),
+        }))
+        .filter((section) => section.items.length > 0);
+
   return (
     <aside className="flex w-[260px] shrink-0 flex-col border-r border-sidebar-border bg-sidebar text-sidebar-foreground">
       <div className="border-b border-sidebar-border px-5 py-5">
@@ -137,7 +255,7 @@ export function AppSidebar() {
 
       <ScrollArea className="flex-1 px-3">
         <nav className="flex flex-col gap-2 py-3 pb-4">
-          {navSections.map((section, idx) => {
+          {visibleSections.map((section, idx) => {
             const isCollapsible = Boolean(section.title);
             const hasActiveChild = section.items.some(
               (item) => pathname === item.href || pathname.startsWith(`${item.href}/`)

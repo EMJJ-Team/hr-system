@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { useMemo, useState, type FormEvent } from "react";
+import { toast } from "react-toastify";
 import {
-  Check,
   ChevronDown,
   ChevronRight,
   Plus,
@@ -12,6 +12,7 @@ import {
   X,
 } from "lucide-react";
 import {
+  GetMyPermissionsDocument,
   GetRolesDocument,
   useCreateRoleMutation,
   useDeleteRoleMutation,
@@ -61,7 +62,7 @@ const MODULE_TITLES: Record<string, string> = {
   policies: "Хууль / дотоод журам",
   documents: "Баримт / файл",
   menu: "Хоолны цэс",
-  users: "Ажилчид",
+  users: "Ажилтнууд",
   departments: "Алба / хэлтэс",
   reports: "Удирдлагын тайлан",
   assets: "Хөрөнгийн бүртгэл",
@@ -75,14 +76,15 @@ export function RolesPanel() {
   const [allExpanded, setAllExpanded] = useState(false);
 
   const [selectedRoleCode, setSelectedRoleCode] = useState<string | null>(null);
-  const [draftCodes, setDraftCodes] = useState<Set<string>>(new Set());
-  const [savedNotice, setSavedNotice] = useState<string | null>(null);
+  const [draftOverride, setDraftOverride] = useState<{
+    roleCode: string;
+    codes: Set<string>;
+  } | null>(null);
 
   // Create role modal state
   const [createOpen, setCreateOpen] = useState(false);
   const [newName, setNewName] = useState("");
   const [newDescription, setNewDescription] = useState("");
-  const [formError, setFormError] = useState<string | null>(null);
 
   const {
     data: permData,
@@ -106,40 +108,32 @@ export function RolesPanel() {
 
   const [updateRolePermissions, { loading: saving }] =
     useUpdateRolePermissionsMutation({
-      refetchQueries: [GetRolesDocument],
+      refetchQueries: [GetRolesDocument, GetMyPermissionsDocument],
     });
 
   const [deleteRole, { loading: deleting }] = useDeleteRoleMutation({
-    refetchQueries: [GetRolesDocument],
+    refetchQueries: [GetRolesDocument, GetMyPermissionsDocument],
   });
 
   const roles = useMemo(() => rolesData?.getRoles ?? [], [rolesData]);
 
-  // Select first role automatically once loaded
-  useEffect(() => {
-    if (!selectedRoleCode && roles.length > 0) {
-      setSelectedRoleCode(roles[0].code);
-    } else if (
-      selectedRoleCode &&
-      roles.length > 0 &&
-      !roles.some((r) => r.code === selectedRoleCode)
-    ) {
-      setSelectedRoleCode(roles[0].code);
-    }
-  }, [roles, selectedRoleCode]);
+  const effectiveRoleCode =
+    selectedRoleCode && roles.some((r) => r.code === selectedRoleCode)
+      ? selectedRoleCode
+      : (roles[0]?.code ?? null);
 
   const selectedRole = useMemo(
-    () => roles.find((r) => r.code === selectedRoleCode) ?? null,
-    [roles, selectedRoleCode]
+    () => roles.find((r) => r.code === effectiveRoleCode) ?? null,
+    [roles, effectiveRoleCode]
   );
 
-  // Sync draftCodes when selected role changes
-  useEffect(() => {
-    if (selectedRole) {
-      setDraftCodes(new Set(selectedRole.permissionCodes));
-      setSavedNotice(null);
+  const draftCodes = useMemo(() => {
+    if (!selectedRole) return new Set<string>();
+    if (draftOverride && draftOverride.roleCode === selectedRole.code) {
+      return draftOverride.codes;
     }
-  }, [selectedRole]);
+    return new Set(selectedRole.permissionCodes);
+  }, [selectedRole, draftOverride]);
 
   const isDirty = useMemo(() => {
     if (!selectedRole) return false;
@@ -221,46 +215,46 @@ export function RolesPanel() {
   }
 
   function togglePermission(code: string) {
-    setSavedNotice(null);
-    setDraftCodes((prev) => {
-      const next = new Set(prev);
-      if (next.has(code)) next.delete(code);
-      else next.add(code);
-      return next;
-    });
+    if (!selectedRole) return;
+    const next = new Set(draftCodes);
+    if (next.has(code)) next.delete(code);
+    else next.add(code);
+    setDraftOverride({ roleCode: selectedRole.code, codes: next });
   }
 
   function toggleGroupPermissions(group: MenuGroup) {
-    setSavedNotice(null);
+    if (!selectedRole) return;
     const codes = group.permissions.map((p) => p.code);
     const allChecked = codes.every((c) => draftCodes.has(c));
-    setDraftCodes((prev) => {
-      const next = new Set(prev);
-      if (allChecked) {
-        codes.forEach((c) => next.delete(c));
-      } else {
-        codes.forEach((c) => next.add(c));
-      }
-      return next;
-    });
+    const next = new Set(draftCodes);
+    if (allChecked) {
+      codes.forEach((c) => next.delete(c));
+    } else {
+      codes.forEach((c) => next.add(c));
+    }
+    setDraftOverride({ roleCode: selectedRole.code, codes: next });
   }
 
   async function handleSave() {
     if (!selectedRole) return;
-    await updateRolePermissions({
-      variables: {
-        roleCode: selectedRole.code,
-        permissionCodes: Array.from(draftCodes),
-      },
-    });
-    setSavedNotice("Амжилттай хадгалагдлаа");
+    try {
+      await updateRolePermissions({
+        variables: {
+          roleCode: selectedRole.code,
+          permissionCodes: Array.from(draftCodes),
+        },
+      });
+      setDraftOverride(null);
+      toast.success("Эрхийн багц хадгалагдлаа");
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Хадгалахад алдаа гарлаа");
+    }
   }
 
   async function handleCreateRole(e: FormEvent) {
     e.preventDefault();
-    setFormError(null);
     if (!newName.trim()) {
-      setFormError("Багцын нэр оруулна уу");
+      toast.error("Багцын нэр оруулна уу");
       return;
     }
 
@@ -278,14 +272,20 @@ export function RolesPanel() {
       setNewName("");
       setNewDescription("");
       setCreateOpen(false);
+      toast.success("Эрхийн багц үүслээ");
     } catch (err) {
-      setFormError(err instanceof Error ? err.message : "Алдаа гарлаа");
+      toast.error(err instanceof Error ? err.message : "Алдаа гарлаа");
     }
   }
 
   async function handleDeleteRole(roleCode: string, roleName: string) {
     if (!window.confirm(`"${roleName}" багцыг устгах уу?`)) return;
-    await deleteRole({ variables: { roleCode } });
+    try {
+      await deleteRole({ variables: { roleCode } });
+      toast.success("Эрхийн багц устгагдлаа");
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Устгахад алдаа гарлаа");
+    }
   }
 
   const loading = permLoading || rolesLoading;
@@ -307,7 +307,6 @@ export function RolesPanel() {
           size="sm"
           className="h-8 gap-1.5"
           onClick={() => {
-            setFormError(null);
             setCreateOpen(true);
           }}
         >
@@ -341,7 +340,7 @@ export function RolesPanel() {
             ) : (
               <div className="grid min-w-0 gap-1">
                 {roles.map((role) => {
-                  const active = role.code === selectedRoleCode;
+                  const active = role.code === effectiveRoleCode;
                   return (
                     <div
                       key={role.id}
@@ -417,12 +416,6 @@ export function RolesPanel() {
                   ) : null}
                 </div>
                 <div className="flex items-center gap-2">
-                  {savedNotice ? (
-                    <span className="flex items-center gap-1 text-xs font-medium text-primary">
-                      <Check className="size-3.5" />
-                      {savedNotice}
-                    </span>
-                  ) : null}
                   <Button
                     type="button"
                     size="sm"
@@ -508,8 +501,22 @@ export function RolesPanel() {
                             <span className="w-6 shrink-0 text-xs font-semibold text-muted-foreground">
                               {group.order}.
                             </span>
-                            <Shield className="size-3.5 shrink-0 text-primary" />
-                            <span className="truncate text-sm font-semibold text-foreground">
+                            <Shield
+                              className={cn(
+                                "size-3.5 shrink-0",
+                                checkedCount === 0
+                                  ? "text-muted-foreground/60"
+                                  : "text-primary"
+                              )}
+                            />
+                            <span
+                              className={cn(
+                                "truncate text-sm font-semibold",
+                                checkedCount === 0
+                                  ? "text-muted-foreground line-through"
+                                  : "text-foreground"
+                              )}
+                            >
                               {group.title}
                             </span>
                           </button>
@@ -614,9 +621,6 @@ export function RolesPanel() {
                     placeholder="Багцын товч тайлбар (заавал биш)"
                   />
                 </div>
-                {formError ? (
-                  <p className="text-xs text-destructive">{formError}</p>
-                ) : null}
                 <div className="flex justify-end gap-2 pt-1">
                   <Button
                     type="button"

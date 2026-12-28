@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { Bell, Settings } from "lucide-react";
+import { toast } from "react-toastify";
 import { useContent } from "@/providers/content-provider";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -159,9 +160,13 @@ export function NotificationsModal() {
                                     variant="outline"
                                     size="sm"
                                     className="h-8 border-border px-3"
-                                    onClick={(e) => e.stopPropagation()}
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      markNotificationRead(n.id);
+                                      toast.info("Мэдэгдлийг татгалзлаа");
+                                    }}
                                   >
-                                    Decline
+                                    Татгалзах
                                   </Button>
                                   <Button
                                     type="button"
@@ -170,9 +175,10 @@ export function NotificationsModal() {
                                     onClick={(e) => {
                                       e.stopPropagation();
                                       markNotificationRead(n.id);
+                                      toast.success("Мэдэгдлийг зөвшөөрлөө");
                                     }}
                                   >
-                                    Accept
+                                    Зөвшөөрөх
                                   </Button>
                                 </div>
                               )}

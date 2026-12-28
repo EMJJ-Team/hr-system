@@ -59,7 +59,12 @@ export const getMyPermissions: QueryResolvers["getMyPermissions"] = async (_, __
 
   const user = await User.findById(ctx.userId).lean();
   const roleCodes =
-    user?.roleCodes && user.roleCodes.length > 0 ? user.roleCodes : ["SUPER_ADMIN"];
+    user?.roleCodes && user.roleCodes.length > 0 ? user.roleCodes : ["EMPLOYEE"];
+
+  if (roleCodes.includes("SUPER_ADMIN")) {
+    const docs = await Permission.find().sort({ order: 1 }).lean();
+    return docs.map(toGraphQLPermission);
+  }
 
   const roles = await Role.find({ code: { $in: roleCodes } }).lean();
   const allowedCodes = Array.from(new Set(roles.flatMap((r) => r.permissionCodes)));

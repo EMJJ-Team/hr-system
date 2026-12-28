@@ -72,7 +72,7 @@ export function DashboardTab({ user, users, departments, onNavigate }: Dashboard
           className="flex-1 rounded-2xl border border-neutral-200 bg-white p-4 active:opacity-80 dark:border-neutral-800 dark:bg-neutral-900"
         >
           <Text className="text-xs font-medium text-neutral-500 dark:text-neutral-400">
-            Нийт ажилчид
+            Нийт ажилтан
           </Text>
           <Text className="mt-1.5 text-3xl font-bold text-neutral-900 dark:text-white">
             {users.length}
@@ -105,7 +105,7 @@ export function DashboardTab({ user, users, departments, onNavigate }: Dashboard
           className="flex-1 items-center rounded-xl bg-neutral-900 px-3 py-3 active:opacity-80 dark:bg-white"
         >
           <Text className="text-xs font-semibold text-white dark:text-neutral-900">
-            Ажилчид харах
+            Ажилтнуудыг харах
           </Text>
         </Pressable>
         <Pressable
@@ -122,7 +122,7 @@ export function DashboardTab({ user, users, departments, onNavigate }: Dashboard
       <View className="rounded-2xl border border-neutral-200 bg-white p-4 shadow-sm dark:border-neutral-800 dark:bg-neutral-900">
         <View className="mb-3 flex-row items-center justify-between">
           <Text className="text-sm font-semibold text-neutral-900 dark:text-white">
-            Сүүлд бүртгүүлсэн ажилчид
+            Сүүлд бүртгүүлсэн ажилтнууд
           </Text>
           <Pressable onPress={() => onNavigate('users')} hitSlop={8}>
             <Text className="text-xs font-medium text-blue-600 dark:text-blue-400">Бүгд</Text>

@@ -10,9 +10,13 @@ export const assignUserDepartment: MutationResolvers["assignUserDepartment"] = a
   { userId, departmentId },
   context
 ) => {
+  if (!context.userId) {
+    throw new Error("Нэвтрэх шаардлагатай");
+  }
+
   await ensureDbConnected();
 
-  if (context.userId && context.userId !== userId) {
+  if (context.userId !== userId) {
     await requireAnyPermission(
       context.userId,
       ["users_assign_department", "users_update"],

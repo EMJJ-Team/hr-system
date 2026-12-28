@@ -4,7 +4,7 @@ import { ensureDbConnected } from "@/database";
 import { User } from "@/models/User";
 import { Department } from "@/models/Department";
 import { hashPassword } from "@/lib/auth";
-import { requireAnyPermission } from "@/lib/check-permission";
+import { requireAnyPermission, requireCanGrantRoles } from "@/lib/check-permission";
 import { toGraphQLUser } from "@/utils/utils";
 
 export const createUser: MutationResolvers["createUser"] = async (
@@ -17,6 +17,15 @@ export const createUser: MutationResolvers["createUser"] = async (
     ["users_create"],
     "Танд ажилтан нэмэх эрх байхгүй байна"
   );
+
+  const roleCodes =
+    Array.isArray(input.roleCodes) && input.roleCodes.length > 0
+      ? Array.from(new Set(input.roleCodes))
+      : ["EMPLOYEE"];
+  // Үндсэн EMPLOYEE-ээс өөр багц өгөхөд багц оноох эрх шаардана.
+  if (roleCodes.some((code) => code !== "EMPLOYEE")) {
+    await requireCanGrantRoles(context.userId, roleCodes);
+  }
 
   await ensureDbConnected();
 
@@ -42,10 +51,6 @@ export const createUser: MutationResolvers["createUser"] = async (
 
   try {
     const hashed = await hashPassword(input.password);
-    const roleCodes =
-      Array.isArray(input.roleCodes) && input.roleCodes.length > 0
-        ? Array.from(new Set(input.roleCodes))
-        : ["EMPLOYEE"];
     const user = await User.create({
       name,
       email,

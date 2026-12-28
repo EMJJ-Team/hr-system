@@ -11,6 +11,7 @@ import {
   useGetUsersQuery,
 } from "@/generated";
 import { usePermissions } from "@/hooks/use-permissions";
+import { useAuth } from "@/providers/auth-provider";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -66,6 +67,9 @@ export function UsersPanel() {
   const { can, loading: permsLoading } = usePermissions();
   const canView = can("users_view_list");
   const canCreate = can("users_create");
+  const canAssignRole = can("users_assign_role");
+  const { user: me } = useAuth();
+  const isSuperAdmin = Boolean(me?.roleCodes?.includes("SUPER_ADMIN"));
 
   const { data, loading, error, refetch } = useGetUsersQuery({
     skip: !canView,
@@ -153,7 +157,7 @@ export function UsersPanel() {
             ...(phone.trim() ? { phone: phone.trim() } : {}),
             password,
             ...(selectedDepartmentId ? { departmentId: selectedDepartmentId } : {}),
-            ...(roleCode ? { roleCodes: [roleCode] } : {}),
+            ...(canAssignRole && roleCode ? { roleCodes: [roleCode] } : {}),
           },
         },
       });
@@ -416,23 +420,27 @@ export function UsersPanel() {
               />
             </div>
 
-            <div className="grid gap-1.5">
-              <Label htmlFor="user-role" className="text-xs">
-                Эрхийн багц
-              </Label>
-              <select
-                id="user-role"
-                value={roleCode}
-                onChange={(e) => setRoleCode(e.target.value)}
-                className="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
-              >
-                {(rolesData?.getRoles ?? []).map((r) => (
-                  <option key={r.code} value={r.code}>
-                    {r.name}
-                  </option>
-                ))}
-              </select>
-            </div>
+            {canAssignRole ? (
+              <div className="grid gap-1.5">
+                <Label htmlFor="user-role" className="text-xs">
+                  Эрхийн багц
+                </Label>
+                <select
+                  id="user-role"
+                  value={roleCode}
+                  onChange={(e) => setRoleCode(e.target.value)}
+                  className="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                >
+                  {(rolesData?.getRoles ?? [])
+                    .filter((r) => isSuperAdmin || r.code !== "SUPER_ADMIN")
+                    .map((r) => (
+                      <option key={r.code} value={r.code}>
+                        {r.name}
+                      </option>
+                    ))}
+                </select>
+              </div>
+            ) : null}
 
             <div className="grid gap-1.5">
               <Label htmlFor="user-direction" className="text-xs">

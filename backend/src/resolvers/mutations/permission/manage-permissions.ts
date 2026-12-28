@@ -1,6 +1,10 @@
 import { Types } from "mongoose";
 import { ensurePermissionsAndRolesSeeded } from "@/lib/seed-permissions";
-import { requireAnyPermission } from "@/lib/check-permission";
+import {
+  isSuperAdmin,
+  requireAnyPermission,
+  requireCanGrantRoles,
+} from "@/lib/check-permission";
 import { Role, User } from "@/models";
 import { toGraphQLUser } from "@/utils/utils";
 import type { MutationResolvers } from "@/types/generated";
@@ -123,14 +127,13 @@ export const assignUserRoles: MutationResolvers["assignUserRoles"] = async (
   { userId, roleCodes },
   context
 ) => {
-  await requireAnyPermission(
-    context.userId,
-    ["users_assign_role"],
-    "Танд эрхийн багц оноох эрх байхгүй байна"
-  );
+  await requireCanGrantRoles(context.userId, roleCodes);
   await ensurePermissionsAndRolesSeeded();
   if (!Types.ObjectId.isValid(userId)) {
     throw new Error("Invalid user id");
+  }
+  if ((await isSuperAdmin(userId)) && !(await isSuperAdmin(context.userId))) {
+    throw new Error("Супер админы эрхийг зөвхөн супер админ өөрчилнө");
   }
 
   const user = await User.findByIdAndUpdate(

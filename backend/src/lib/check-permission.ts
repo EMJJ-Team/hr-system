@@ -34,6 +34,21 @@ export async function getUserPermissionCodes(userId?: string | null): Promise<Se
   return codes;
 }
 
+/** Багц оноох эрхийг шалгана. SUPER_ADMIN багцыг зөвхөн супер админ онооно. */
+export async function requireCanGrantRoles(
+  userId: string | null | undefined,
+  roleCodes: string[]
+): Promise<void> {
+  await requireAnyPermission(
+    userId,
+    ["users_assign_role"],
+    "Танд эрхийн багц оноох эрх байхгүй байна"
+  );
+  if (roleCodes.includes("SUPER_ADMIN") && !(await isSuperAdmin(userId))) {
+    throw new Error("Супер админ эрхийг зөвхөн супер админ оноож чадна");
+  }
+}
+
 export async function requireAnyPermission(
   userId: string | null | undefined,
   requiredCodes: string[],

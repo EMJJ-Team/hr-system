@@ -128,7 +128,6 @@ export function ProfileView({ userId }: { userId?: string }) {
     isSuperAdmin ||
     can(isViewingOther ? "users_reset_password" : "profile_change_password");
   const canEditOtherWork = isSuperAdmin || canAny(["users_update", "users_assign_department"]);
-  const canAssignRole = isSuperAdmin || can("users_assign_role");
   const canDeleteUser = isSuperAdmin || can("users_delete");
 
   const {
@@ -146,6 +145,10 @@ export function ProfileView({ userId }: { userId?: string }) {
   });
 
   const profileUser = isViewingOther ? (targetData?.getUserById ?? null) : me;
+  // Супер админы эрхийг зөвхөн супер админ өөрчилнө.
+  const canAssignRole =
+    isSuperAdmin ||
+    (can("users_assign_role") && !profileUser?.roleCodes.includes("SUPER_ADMIN"));
 
   if (
     (!isViewingOther && !ready) ||
@@ -358,6 +361,10 @@ function ProfileForm({
     [myPermissions]
   );
   const roles = useMemo(() => rolesData?.getRoles ?? [], [rolesData]);
+  const { user: me } = useAuth();
+  const assignableRoles = me?.roleCodes?.includes("SUPER_ADMIN")
+    ? roles
+    : roles.filter((r) => r.code !== "SUPER_ADMIN");
 
   function updateExtra<K extends keyof ProfileExtras>(key: K, value: ProfileExtras[K]) {
     setExtras((prev) => ({ ...prev, [key]: value }));
@@ -908,7 +915,7 @@ function ProfileForm({
                   className="flex h-9 w-full rounded-md border border-input bg-background px-2.5 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
                 >
                   <option value="">Эрхийн багц сонгох (өөрчлөх бол)…</option>
-                  {roles.map((r) => (
+                  {assignableRoles.map((r) => (
                     <option key={r.id} value={r.code}>
                       {r.name} ({r.permissionCodes.length} эрх)
                     </option>

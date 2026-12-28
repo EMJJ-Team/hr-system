@@ -1,11 +1,13 @@
-mutation SignUp($name: String!, $email: String!, $password: String!) {
-  signUp(name: $name, email: $email, password: $password) {
+mutation SignUp($name: String!, $email: String!, $phone: String, $password: String!) {
+  signUp(name: $name, email: $email, phone: $phone, password: $password) {
     token
     user {
       id
       name
       email
+      phone
       departmentId
+      roleCodes
       createdAt
     }
   }
@@ -17,7 +19,9 @@ mutation Login($email: String!, $password: String!) {
       id
       name
       email
+      phone
       departmentId
+      roleCodes
       createdAt
     }
   }
@@ -27,7 +31,9 @@ mutation CreateUser($input: CreateUserInput!) {
     id
     name
     email
+    phone
     departmentId
+    roleCodes
     department {
       id
       name
@@ -43,7 +49,9 @@ query GetUserById($userId: ID!) {
     id
     name
     email
+    phone
     departmentId
+    roleCodes
     createdAt
   }
 }
@@ -52,7 +60,9 @@ query GetUsers {
     id
     name
     email
+    phone
     departmentId
+    roleCodes
     createdAt
   }
 }
@@ -61,7 +71,24 @@ mutation AssignUserDepartment($userId: ID!, $departmentId: ID) {
     id
     name
     email
+    phone
     departmentId
+    roleCodes
     createdAt
   }
+}
+mutation UpdateUser($userId: ID!, $input: UpdateUserInput!) {
+  updateUser(userId: $userId, input: $input) {
+    id
+    name
+    email
+    phone
+    departmentId
+    roleCodes
+    createdAt
+  }
+}
+
+mutation DeleteUser($userId: ID!) {
+  deleteUser(userId: $userId)
 }

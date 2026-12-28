@@ -4,6 +4,7 @@ import { ensureDbConnected } from "@/database";
 import { User } from "@/models/User";
 import { Department } from "@/models/Department";
 import { hashPassword } from "@/lib/auth";
+import { requireAnyPermission, requireCanGrantRoles } from "@/lib/check-permission";
 import { toGraphQLUser } from "@/utils/utils";
 
 export const createUser: MutationResolvers["createUser"] = async (
@@ -11,12 +12,26 @@ export const createUser: MutationResolvers["createUser"] = async (
   { input },
   context
 ) => {
-  if (!context.userId) throw new Error("Нэвтрэх шаардлагатай");
+  await requireAnyPermission(
+    context.userId,
+    ["users_create"],
+    "Танд ажилтан нэмэх эрх байхгүй байна"
+  );
+
+  const roleCodes =
+    Array.isArray(input.roleCodes) && input.roleCodes.length > 0
+      ? Array.from(new Set(input.roleCodes))
+      : ["EMPLOYEE"];
+  // Үндсэн EMPLOYEE-ээс өөр багц өгөхөд багц оноох эрх шаардана.
+  if (roleCodes.some((code) => code !== "EMPLOYEE")) {
+    await requireCanGrantRoles(context.userId, roleCodes);
+  }
 
   await ensureDbConnected();
 
   const name = input.name.trim();
   const email = input.email.toLowerCase().trim();
+  const phone = (input.phone ?? "").trim();
 
   if (!name) throw new Error("Нэр оруулна уу");
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
@@ -39,8 +54,10 @@ export const createUser: MutationResolvers["createUser"] = async (
     const user = await User.create({
       name,
       email,
+      phone,
       password: hashed,
       departmentId,
+      roleCodes,
     });
     return toGraphQLUser(user);
   } catch (error: unknown) {

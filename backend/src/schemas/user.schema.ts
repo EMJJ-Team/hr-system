@@ -8,22 +8,28 @@ export const userTypeDefs = gql`
     id: ID!
     name: String!
     email: String!
+    phone: String
     departmentId: ID
     department: Department
+    roleCodes: [String!]!
     createdAt: Date!
   }
 
   input CreateUserInput {
     name: String!
     email: String!
+    phone: String
     password: String!
     departmentId: ID
+    roleCodes: [String!]
   }
   
   input UpdateUserInput {
     name: String
     email: String
+    phone: String
     password: String
+    currentPassword: String
     departmentId: ID
   }
 
@@ -38,9 +44,11 @@ export const userTypeDefs = gql`
   }
 
   type Mutation {
-    signUp(name: String!, email: String!, password: String!): AuthPayload!
+    signUp(name: String!, email: String!, phone: String, password: String!): AuthPayload!
     login(email: String!, password: String!): AuthPayload!
     createUser(input: CreateUserInput!): User!
+    updateUser(userId: ID!, input: UpdateUserInput!): User!
     assignUserDepartment(userId: ID!, departmentId: ID): User!
+    deleteUser(userId: ID!): Boolean!
   }
 `;

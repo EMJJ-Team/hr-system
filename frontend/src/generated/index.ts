@@ -10,10 +10,21 @@ export type CreateUserInput = {
   email: string;
   name: string;
   password: string;
+  phone?: string | null | undefined;
+  roleCodes?: Array<string> | null | undefined;
+};
+
+export type UpdateUserInput = {
+  currentPassword?: string | null | undefined;
+  departmentId?: string | number | null | undefined;
+  email?: string | null | undefined;
+  name?: string | null | undefined;
+  password?: string | null | undefined;
+  phone?: string | null | undefined;
 };
 
 export type CreateDepartmentInput = {
-  description: string;
+  description?: string | null | undefined;
   name: string;
   parentId?: string | number | null | undefined;
   unitType?: string | null | undefined;
@@ -103,11 +114,12 @@ export type AssignUserRolesMutation = { assignUserRoles: { id: string, name: str
 export type SignUpMutationVariables = Exact<{
   name: string;
   email: string;
+  phone?: string | null | undefined;
   password: string;
 }>;
 
 
-export type SignUpMutation = { signUp: { token: string, user: { id: string, name: string, email: string, departmentId: string | null, createdAt: string } } };
+export type SignUpMutation = { signUp: { token: string, user: { id: string, name: string, email: string, phone: string | null, departmentId: string | null, roleCodes: Array<string>, createdAt: string } } };
 
 export type LoginMutationVariables = Exact<{
   email: string;
@@ -115,26 +127,26 @@ export type LoginMutationVariables = Exact<{
 }>;
 
 
-export type LoginMutation = { login: { token: string, user: { id: string, name: string, email: string, departmentId: string | null, createdAt: string } } };
+export type LoginMutation = { login: { token: string, user: { id: string, name: string, email: string, phone: string | null, departmentId: string | null, roleCodes: Array<string>, createdAt: string } } };
 
 export type CreateUserMutationVariables = Exact<{
   input: CreateUserInput;
 }>;
 
 
-export type CreateUserMutation = { createUser: { id: string, name: string, email: string, departmentId: string | null, createdAt: string, department: { id: string, name: string, description: string, createdAt: string, updatedAt: string } | null } };
+export type CreateUserMutation = { createUser: { id: string, name: string, email: string, phone: string | null, departmentId: string | null, roleCodes: Array<string>, createdAt: string, department: { id: string, name: string, description: string, createdAt: string, updatedAt: string } | null } };
 
 export type GetUserByIdQueryVariables = Exact<{
   userId: string | number;
 }>;
 
 
-export type GetUserByIdQuery = { getUserById: { id: string, name: string, email: string, departmentId: string | null, createdAt: string } };
+export type GetUserByIdQuery = { getUserById: { id: string, name: string, email: string, phone: string | null, departmentId: string | null, roleCodes: Array<string>, createdAt: string } };
 
 export type GetUsersQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type GetUsersQuery = { getUsers: Array<{ id: string, name: string, email: string, departmentId: string | null, createdAt: string }> };
+export type GetUsersQuery = { getUsers: Array<{ id: string, name: string, email: string, phone: string | null, departmentId: string | null, roleCodes: Array<string>, createdAt: string }> };
 
 export type AssignUserDepartmentMutationVariables = Exact<{
   userId: string | number;
@@ -142,7 +154,22 @@ export type AssignUserDepartmentMutationVariables = Exact<{
 }>;
 
 
-export type AssignUserDepartmentMutation = { assignUserDepartment: { id: string, name: string, email: string, departmentId: string | null, createdAt: string } };
+export type AssignUserDepartmentMutation = { assignUserDepartment: { id: string, name: string, email: string, phone: string | null, departmentId: string | null, roleCodes: Array<string>, createdAt: string } };
+
+export type UpdateUserMutationVariables = Exact<{
+  userId: string | number;
+  input: UpdateUserInput;
+}>;
+
+
+export type UpdateUserMutation = { updateUser: { id: string, name: string, email: string, phone: string | null, departmentId: string | null, roleCodes: Array<string>, createdAt: string } };
+
+export type DeleteUserMutationVariables = Exact<{
+  userId: string | number;
+}>;
+
+
+export type DeleteUserMutation = { deleteUser: boolean };
 
 
 export const GetDepartmentByIdDocument = gql`
@@ -654,14 +681,16 @@ export type AssignUserRolesMutationHookResult = ReturnType<typeof useAssignUserR
 export type AssignUserRolesMutationResult = Apollo.MutationResult<AssignUserRolesMutation>;
 export type AssignUserRolesMutationOptions = Apollo.BaseMutationOptions<AssignUserRolesMutation, AssignUserRolesMutationVariables>;
 export const SignUpDocument = gql`
-    mutation SignUp($name: String!, $email: String!, $password: String!) {
-  signUp(name: $name, email: $email, password: $password) {
+    mutation SignUp($name: String!, $email: String!, $phone: String, $password: String!) {
+  signUp(name: $name, email: $email, phone: $phone, password: $password) {
     token
     user {
       id
       name
       email
+      phone
       departmentId
+      roleCodes
       createdAt
     }
   }
@@ -684,6 +713,7 @@ export type SignUpMutationFn = Apollo.MutationFunction<SignUpMutation, SignUpMut
  *   variables: {
  *      name: // value for 'name'
  *      email: // value for 'email'
+ *      phone: // value for 'phone'
  *      password: // value for 'password'
  *   },
  * });
@@ -703,7 +733,9 @@ export const LoginDocument = gql`
       id
       name
       email
+      phone
       departmentId
+      roleCodes
       createdAt
     }
   }
@@ -742,7 +774,9 @@ export const CreateUserDocument = gql`
     id
     name
     email
+    phone
     departmentId
+    roleCodes
     department {
       id
       name
@@ -786,7 +820,9 @@ export const GetUserByIdDocument = gql`
     id
     name
     email
+    phone
     departmentId
+    roleCodes
     createdAt
   }
 }
@@ -833,7 +869,9 @@ export const GetUsersDocument = gql`
     id
     name
     email
+    phone
     departmentId
+    roleCodes
     createdAt
   }
 }
@@ -879,7 +917,9 @@ export const AssignUserDepartmentDocument = gql`
     id
     name
     email
+    phone
     departmentId
+    roleCodes
     createdAt
   }
 }
@@ -911,3 +951,74 @@ export function useAssignUserDepartmentMutation(baseOptions?: Apollo.MutationHoo
 export type AssignUserDepartmentMutationHookResult = ReturnType<typeof useAssignUserDepartmentMutation>;
 export type AssignUserDepartmentMutationResult = Apollo.MutationResult<AssignUserDepartmentMutation>;
 export type AssignUserDepartmentMutationOptions = Apollo.BaseMutationOptions<AssignUserDepartmentMutation, AssignUserDepartmentMutationVariables>;
+export const UpdateUserDocument = gql`
+    mutation UpdateUser($userId: ID!, $input: UpdateUserInput!) {
+  updateUser(userId: $userId, input: $input) {
+    id
+    name
+    email
+    phone
+    departmentId
+    roleCodes
+    createdAt
+  }
+}
+    `;
+export type UpdateUserMutationFn = Apollo.MutationFunction<UpdateUserMutation, UpdateUserMutationVariables>;
+
+/**
+ * __useUpdateUserMutation__
+ *
+ * To run a mutation, you first call `useUpdateUserMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useUpdateUserMutation` returns a tuple that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - An object with fields that represent the current status of the mutation's execution
+ *
+ * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
+ *
+ * @example
+ * const [updateUserMutation, { data, loading, error }] = useUpdateUserMutation({
+ *   variables: {
+ *      userId: // value for 'userId'
+ *      input: // value for 'input'
+ *   },
+ * });
+ */
+export function useUpdateUserMutation(baseOptions?: Apollo.MutationHookOptions<UpdateUserMutation, UpdateUserMutationVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useMutation<UpdateUserMutation, UpdateUserMutationVariables>(UpdateUserDocument, options);
+      }
+export type UpdateUserMutationHookResult = ReturnType<typeof useUpdateUserMutation>;
+export type UpdateUserMutationResult = Apollo.MutationResult<UpdateUserMutation>;
+export type UpdateUserMutationOptions = Apollo.BaseMutationOptions<UpdateUserMutation, UpdateUserMutationVariables>;
+export const DeleteUserDocument = gql`
+    mutation DeleteUser($userId: ID!) {
+  deleteUser(userId: $userId)
+}
+    `;
+export type DeleteUserMutationFn = Apollo.MutationFunction<DeleteUserMutation, DeleteUserMutationVariables>;
+
+/**
+ * __useDeleteUserMutation__
+ *
+ * To run a mutation, you first call `useDeleteUserMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useDeleteUserMutation` returns a tuple that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - An object with fields that represent the current status of the mutation's execution
+ *
+ * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
+ *
+ * @example
+ * const [deleteUserMutation, { data, loading, error }] = useDeleteUserMutation({
+ *   variables: {
+ *      userId: // value for 'userId'
+ *   },
+ * });
+ */
+export function useDeleteUserMutation(baseOptions?: Apollo.MutationHookOptions<DeleteUserMutation, DeleteUserMutationVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useMutation<DeleteUserMutation, DeleteUserMutationVariables>(DeleteUserDocument, options);
+      }
+export type DeleteUserMutationHookResult = ReturnType<typeof useDeleteUserMutation>;
+export type DeleteUserMutationResult = Apollo.MutationResult<DeleteUserMutation>;
+export type DeleteUserMutationOptions = Apollo.BaseMutationOptions<DeleteUserMutation, DeleteUserMutationVariables>;

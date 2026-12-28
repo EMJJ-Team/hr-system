@@ -2,7 +2,8 @@ import { PropsWithChildren } from 'react';
 import './global.css';
 import { ApolloWrapper } from "@/providers/ApolloWrapper"
 import { AuthProvider } from '@/providers/auth-provider';
-import { ToastContainer } from 'react-toastify/unstyled';
+import { ToastContainer } from 'react-toastify';
+import 'react-toastify/dist/ReactToastify.css';
 import { ThemeProvider } from '@/providers/theme-provider';
 import { ContentProvider } from '@/providers/content-provider';
 

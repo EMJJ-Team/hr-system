@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { Briefcase, Trash2, UserPlus, X } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -70,12 +71,17 @@ export function PositionItem({
               key={m.id}
               className="flex items-center justify-between gap-2 py-1 text-xs text-foreground"
             >
-              <div className="flex min-w-0 items-center gap-2">
-                <span className="truncate font-normal">{m.name}</span>
+              <Link
+                href={`/users/${m.id}`}
+                className="group flex min-w-0 items-center gap-2"
+              >
+                <span className="truncate font-normal group-hover:text-primary group-hover:underline">
+                  {m.name}
+                </span>
                 <span className="hidden truncate text-[11px] text-muted-foreground sm:inline">
                   {m.email}
                 </span>
-              </div>
+              </Link>
               <button
                 type="button"
                 disabled={assigning}

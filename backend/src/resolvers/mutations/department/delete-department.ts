@@ -1,12 +1,19 @@
 import { Types } from "mongoose";
 import type { MutationResolvers } from "@/types/generated";
 import { ensureDbConnected } from "@/database";
+import { requireAnyPermission } from "@/lib/check-permission";
 import { Department, User } from "@/models";
 
 export const deleteDepartment: MutationResolvers["deleteDepartment"] = async (
   _parent,
-  { id }
+  { id },
+  context
 ) => {
+  await requireAnyPermission(
+    context.userId,
+    ["departments_delete"],
+    "Танд алба / хэлтэс устгах эрх байхгүй байна"
+  );
   await ensureDbConnected();
 
   if (!Types.ObjectId.isValid(id)) {

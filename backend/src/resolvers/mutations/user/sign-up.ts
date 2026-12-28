@@ -6,12 +6,13 @@ import { toGraphQLUser } from "@/utils/utils";
 
 export const signUp: MutationResolvers["signUp"] = async (
   _parent,
-  { name, email, password }
+  { name, email, phone, password }
 ) => {
   await ensureDbConnected();
 
   const normalizedName = name.trim();
   const normalizedEmail = email.toLowerCase().trim();
+  const normalizedPhone = (phone ?? "").trim();
 
   if (!normalizedName) {
     throw new Error("Name is required");
@@ -36,6 +37,7 @@ export const signUp: MutationResolvers["signUp"] = async (
     const user = await User.create({
       name: normalizedName,
       email: normalizedEmail,
+      phone: normalizedPhone,
       password: hashedPassword,
     });
 

@@ -2,6 +2,7 @@
 
 import { FormEvent, useState } from "react";
 import { Plus } from "lucide-react";
+import { toast } from "react-toastify";
 import { useContent, type ContentKind } from "@/providers/content-provider";
 import type { NotificationTab } from "@/lib/mock-notifications";
 import { Button } from "@/components/ui/button";
@@ -69,6 +70,7 @@ export function CreateContentDialog({
     if (kind === "news") {
       if (!title.trim() || !summary.trim() || !body.trim()) return;
       addNews({ title, summary, body, category, author, pinned });
+      toast.success("Мэдээлэл нэмэгдлээ");
     } else {
       if (!target.trim()) return;
       addNotification({ name, action, target, source, tab, actionable });

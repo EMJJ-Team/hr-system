@@ -1,5 +1,10 @@
 import { Types } from "mongoose";
 import { ensurePermissionsAndRolesSeeded } from "@/lib/seed-permissions";
+import {
+  isSuperAdmin,
+  requireAnyPermission,
+  requireCanGrantRoles,
+} from "@/lib/check-permission";
 import { Role, User } from "@/models";
 import { toGraphQLUser } from "@/utils/utils";
 import type { MutationResolvers } from "@/types/generated";
@@ -25,8 +30,14 @@ export const createRole = async (
     name,
     description,
     permissionCodes,
-  }: { name: string; description?: string | null; permissionCodes: string[] }
+  }: { name: string; description?: string | null; permissionCodes: string[] },
+  context: Context
 ) => {
+  await requireAnyPermission(
+    context.userId,
+    ["roles_create"],
+    "Танд эрхийн багц үүсгэх эрх байхгүй байна"
+  );
   await ensurePermissionsAndRolesSeeded();
   const trimmedName = name.trim();
   if (!trimmedName) {
@@ -54,8 +65,14 @@ export const createRole = async (
 
 export const deleteRole = async (
   _: unknown,
-  { roleCode }: { roleCode: string }
+  { roleCode }: { roleCode: string },
+  context: Context
 ) => {
+  await requireAnyPermission(
+    context.userId,
+    ["roles_delete"],
+    "Танд эрхийн багц устгах эрх байхгүй байна"
+  );
   await ensurePermissionsAndRolesSeeded();
   const role = await Role.findOne({ code: roleCode });
   if (!role) {
@@ -76,8 +93,14 @@ export const deleteRole = async (
 
 export const updateRolePermissions: MutationResolvers["updateRolePermissions"] = async (
   _,
-  { roleCode, permissionCodes }
+  { roleCode, permissionCodes },
+  context
 ) => {
+  await requireAnyPermission(
+    context.userId,
+    ["roles_manage_permissions", "roles_update"],
+    "Танд эрхийн багц засах эрх байхгүй байна"
+  );
   await ensurePermissionsAndRolesSeeded();
   const role = await Role.findOneAndUpdate(
     { code: roleCode },
@@ -101,11 +124,16 @@ export const updateRolePermissions: MutationResolvers["updateRolePermissions"] =
 
 export const assignUserRoles: MutationResolvers["assignUserRoles"] = async (
   _,
-  { userId, roleCodes }
+  { userId, roleCodes },
+  context
 ) => {
+  await requireCanGrantRoles(context.userId, roleCodes);
   await ensurePermissionsAndRolesSeeded();
   if (!Types.ObjectId.isValid(userId)) {
     throw new Error("Invalid user id");
+  }
+  if ((await isSuperAdmin(userId)) && !(await isSuperAdmin(context.userId))) {
+    throw new Error("Супер админы эрхийг зөвхөн супер админ өөрчилнө");
   }
 
   const user = await User.findByIdAndUpdate(

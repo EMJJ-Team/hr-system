@@ -33,7 +33,7 @@ const SIDEBAR_MENU_ITEMS: [string, string, string][] = [
   ["policies_menu_show", "Хууль / дотоод журам цэс харах", "policies"],
   ["documents_menu_show", "Баримт / файл цэс харах", "documents"],
   ["menu_menu_show", "Хоолны цэс цэс харах", "menu"],
-  ["users_menu_show", "Ажилчид цэс харах", "users"],
+  ["users_menu_show", "Ажилтнууд цэс харах", "users"],
   ["departments_menu_show", "Алба / хэлтэс цэс харах", "departments"],
   ["reports_menu_show", "Удирдлагын тайлан цэс харах", "reports"],
   ["assets_menu_show", "Хөрөнгийн бүртгэл цэс харах", "assets"],
@@ -43,9 +43,9 @@ const SIDEBAR_MENU_ITEMS: [string, string, string][] = [
 const MODULE_ITEMS: [string, string, string][] = [
   // 2.1. Хянах самбар (dashboard)
   ["dashboard_view", "Хянах самбар харах", "dashboard"],
-  ["dashboard_users_view", "Нийт ажилчдын тоо харах", "dashboard"],
+  ["dashboard_users_view", "Нийт ажилтны тоо харах", "dashboard"],
   ["dashboard_attendance_view", "Сарын ирцийн график харах", "dashboard"],
-  ["dashboard_departments_view", "Алба хэлтсээр ажилчдын тоо харах", "dashboard"],
+  ["dashboard_departments_view", "Алба хэлтсээр ажилтны тоо харах", "dashboard"],
   ["dashboard_requests_view", "Хүсэлтийн төлөв харах", "dashboard"],
   ["dashboard_approvals_view", "Батлах ачаалал харах", "dashboard"],
 
@@ -187,7 +187,7 @@ const MODULE_ITEMS: [string, string, string][] = [
   ["policies_publish", "Хууль / дотоод журам нийтлэх", "policies"],
   ["policies_download", "Хууль / дотоод журам татаж авах", "policies"],
   ["policies_acknowledge", "Журамтай танилцсанаа баталгаажуулах", "policies"],
-  ["policies_acknowledgements_view", "Журамтай танилцсан ажилчдыг харах", "policies"],
+  ["policies_acknowledgements_view", "Журамтай танилцсан ажилтнуудыг харах", "policies"],
 
   // 2.16. Баримт / файл (documents)
   ["documents_view", "Баримт / файл харах", "documents"],
@@ -206,21 +206,21 @@ const MODULE_ITEMS: [string, string, string][] = [
   ["menu_delete", "Хоолны цэс устгах", "menu"],
   ["menu_publish", "Хоолны цэс нийтлэх", "menu"],
 
-  // 2.18. Ажилчид (users)
-  ["users_view_directory", "Ажилчдын ерөнхий лавлах харах", "users"],
-  ["users_view_department", "Өөрийн алба хэлтсийн ажилчид харах", "users"],
-  ["users_view_all", "Байгууллагын бүх ажилчид харах", "users"],
-  ["users_view_sensitive", "Ажилчдын хувийн нууц мэдээлэл харах", "users"],
-  ["users_create", "Ажилчид нэмэх", "users"],
-  ["users_update", "Ажилчид засварлах", "users"],
-  ["users_delete", "Ажилчид устгах", "users"],
-  ["users_activate", "Ажилчид идэвхжүүлэх", "users"],
-  ["users_deactivate", "Ажилчид идэвхгүй болгох", "users"],
+  // 2.18. Ажилтнууд (users)
+  ["users_view_list", "Ажилтны жагсаалт харах", "users"],
+  ["users_view_profile", "Ажилтны профайл харах", "users"],
+  ["users_view_sensitive", "Ажилтны хувийн нууц мэдээлэл харах", "users"],
+  ["users_create", "Ажилтан нэмэх", "users"],
+  ["users_update", "Ажилтан засварлах", "users"],
+  ["users_update_personal", "Ажилтны хувийн мэдээлэл засах (овог, нэр, утас)", "users"],
+  ["users_delete", "Ажилтан устгах", "users"],
+  ["users_activate", "Ажилтныг идэвхжүүлэх", "users"],
+  ["users_deactivate", "Ажилтныг идэвхгүй болгох", "users"],
   ["users_reset_password", "Ажилтны нууц үг шинэчлэх", "users"],
   ["users_assign_role", "Ажилтанд эрхийн бүлэг оноох", "users"],
   ["users_assign_department", "Ажилтанд алба хэлтэс оноох", "users"],
-  ["users_import", "Ажилчид импортлох", "users"],
-  ["users_export", "Ажилчид тайлан татах", "users"],
+  ["users_import", "Ажилтан импортлох", "users"],
+  ["users_export", "Ажилтны тайлан татах", "users"],
 
   // 2.19. Алба / хэлтэс (departments)
   ["departments_view", "Алба / хэлтэс харах", "departments"],
@@ -357,7 +357,7 @@ const EMPLOYEE_CODES = [
   "documents_view",
   "documents_download",
   "menu_view",
-  "users_view_directory",
+  "users_view_list",
   "assets_view_own",
   "profile_view_own",
   "profile_update_own",
@@ -396,7 +396,7 @@ export const ROLES_SEED: RoleSeed[] = [
         "approvals_reject",
         "approvals_forward",
         "approvals_history_view",
-        "users_view_all",
+        "users_view_profile",
         "departments_view",
         "reports_view_all",
         "reports_attendance_view",
@@ -412,7 +412,7 @@ export const ROLES_SEED: RoleSeed[] = [
   {
     code: "HR_MANAGER",
     name: "Хүний нөөцийн менежер",
-    description: "Ажилчид, алба хэлтэс, ирц, сургалт, журмын удирдлага",
+    description: "Ажилтнууд, алба хэлтэс, ирц, сургалт, журмын удирдлага",
     permissionCodes: Array.from(
       new Set([
         ...EMPLOYEE_CODES,
@@ -420,7 +420,7 @@ export const ROLES_SEED: RoleSeed[] = [
         "users_menu_show",
         "departments_menu_show",
         "reports_menu_show",
-        "users_view_all",
+        "users_view_profile",
         "users_create",
         "users_update",
         "users_assign_department",
@@ -458,7 +458,7 @@ export const ROLES_SEED: RoleSeed[] = [
   {
     code: "DEPARTMENT_MANAGER",
     name: "Алба хэлтсийн дарга",
-    description: "Өөрийн алба хэлтсийн ажилчид, ирц, хүсэлт, үнэлгээг удирдах",
+    description: "Өөрийн алба хэлтсийн ажилтнууд, ирц, хүсэлт, үнэлгээг удирдах",
     permissionCodes: Array.from(
       new Set([
         ...EMPLOYEE_CODES,
@@ -478,7 +478,7 @@ export const ROLES_SEED: RoleSeed[] = [
         "orders_reject",
         "kpi_view_department",
         "kpi_evaluate",
-        "users_view_department",
+        "users_view_profile",
         "reports_view_department",
         "assets_view_department",
       ])

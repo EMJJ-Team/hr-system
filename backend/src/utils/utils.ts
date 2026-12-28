@@ -12,7 +12,9 @@ export function toGraphQLUser(
   user: WithId & {
     name: string;
     email: string;
+    phone?: string | null;
     departmentId?: { toString(): string } | null;
+    roleCodes?: string[] | null;
     createdAt: DateLike;
   }
 ): GraphQLUser {
@@ -20,7 +22,9 @@ export function toGraphQLUser(
     id: user._id.toString(),
     name: user.name,
     email: user.email,
+    phone: user.phone ?? "",
     departmentId: user.departmentId ? user.departmentId.toString() : null,
+    roleCodes: Array.isArray(user.roleCodes) ? user.roleCodes : [],
     createdAt: toISO(user.createdAt),
   };
 }

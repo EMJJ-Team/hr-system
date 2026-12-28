@@ -1,13 +1,20 @@
 import { Types } from "mongoose";
 import type { MutationResolvers } from "@/types/generated";
 import { ensureDbConnected } from "@/database";
+import { requireAnyPermission } from "@/lib/check-permission";
 import { Department } from "@/models";
 import { toGraphQLDepartment } from "@/utils/utils";
 
 export const createDepartment: MutationResolvers["createDepartment"] = async (
   _parent,
-  { input }
+  { input },
+  context
 ) => {
+  await requireAnyPermission(
+    context.userId,
+    ["departments_create"],
+    "Танд алба / хэлтэс нэмэх эрх байхгүй байна"
+  );
   await ensureDbConnected();
 
   const name = input.name.trim();

@@ -11,6 +11,7 @@ import {
 import { useApolloClient } from "@apollo/client";
 import { clearToken, getToken, setToken } from "@/lib/auth-storage";
 import {
+  GetMyPermissionsDocument,
   GetUserByIdDocument,
   useGetUserByIdQuery,
   useLoginMutation,
@@ -28,7 +29,7 @@ type AuthContextValue = {
   ready: boolean;
   loading: boolean;
   login: (email: string, password: string) => Promise<AuthUser>;
-  signUp: (name: string, email: string, password: string) => Promise<AuthUser>;
+  signUp: (name: string, email: string, password: string, phone?: string) => Promise<AuthUser>;
   loginWithToken: (token: string) => void;
   logout: () => Promise<void>;
 };
@@ -137,6 +138,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         data: { getUserById: { ...payload.user, __typename: "User" } },
       });
       saveToken(payload.token);
+      void client.refetchQueries({ include: [GetMyPermissionsDocument] });
       return payload.user;
     },
     [client]
@@ -152,9 +154,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   );
 
   const signUp = useCallback(
-    async (name: string, email: string, password: string) => {
+    async (name: string, email: string, password: string, phone?: string) => {
       const { data } = await signUpMutation({
-        variables: { name, email, password },
+        variables: { name, email, phone: phone?.trim() || undefined, password },
       });
       if (!data?.signUp) throw new Error("Sign up failed");
       return applyAuth(data.signUp);

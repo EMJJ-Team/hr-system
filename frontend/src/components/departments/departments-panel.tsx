@@ -13,6 +13,7 @@ import {
   useGetUsersQuery,
 } from "@/generated";
 import { Button } from "@/components/ui/button";
+import { usePermissions } from "@/hooks/use-permissions";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { AssignUserDialog } from "./assign-user-dialog";
@@ -39,11 +40,17 @@ export function DepartmentsPanel() {
   const [deletingTarget, setDeletingTarget] = useState<DeletingTarget | null>(null);
   const [assigningDept, setAssigningDept] = useState<DeptItem | null>(null);
 
+  const { can } = usePermissions();
+  const canViewUsers = can("users_view_list");
+  // Эрхгүй үед дахин татвал mutation амжилттай ч алдаа гарна.
+  const refetchUsers = canViewUsers ? [{ query: GetUsersDocument }] : [];
+
   const { data, loading, error } = useGetDepartmentsQuery({
     fetchPolicy: "cache-and-network",
   });
 
   const { data: usersData } = useGetUsersQuery({
+    skip: !canViewUsers,
     fetchPolicy: "cache-and-network",
   });
 
@@ -53,12 +60,12 @@ export function DepartmentsPanel() {
   });
 
   const [deleteDepartment, { loading: deleting }] = useDeleteDepartmentMutation({
-    refetchQueries: [{ query: GetDepartmentsDocument }, { query: GetUsersDocument }],
+    refetchQueries: [{ query: GetDepartmentsDocument }, ...refetchUsers],
     awaitRefetchQueries: true,
   });
 
   const [assignUserDepartment, { loading: assigning }] = useAssignUserDepartmentMutation({
-    refetchQueries: [{ query: GetUsersDocument }],
+    refetchQueries: refetchUsers,
     awaitRefetchQueries: true,
   });
 

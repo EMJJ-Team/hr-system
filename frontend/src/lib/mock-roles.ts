@@ -21,8 +21,8 @@ export type Role = {
 };
 
 export const PERMISSION_LABELS: Record<Permission, string> = {
-  "users.read": "Ажилчид харах",
-  "users.write": "Ажилчид засах",
+  "users.read": "Ажилтнуудыг харах",
+  "users.write": "Ажилтан засах",
   "news.read": "Мэдээлэл харах",
   "news.write": "Мэдээлэл үүсгэх",
   "payroll.read": "Цалин харах",
@@ -49,7 +49,7 @@ export const mockRoles: Role[] = [
     id: "role-hr",
     name: "HR менежер",
     code: "HR_MANAGER",
-    description: "Ажилчид, мэдээлэл, алба хэлтэс, тайланг удирдана",
+    description: "Ажилтнууд, мэдээлэл, алба хэлтэс, тайланг удирдана",
     permissions: [
       "users.read",
       "users.write",
@@ -65,7 +65,7 @@ export const mockRoles: Role[] = [
     id: "role-manager",
     name: "Албаны менежер",
     code: "DEPT_MANAGER",
-    description: "Өөрийн албаны ажилчид, тайлан, мэдээллийг харна",
+    description: "Өөрийн албаны ажилтнууд, тайлан, мэдээллийг харна",
     permissions: ["users.read", "news.read", "reports.read", "payroll.read"],
     userCount: 8,
   },

@@ -19,7 +19,7 @@ import { useAuth } from '@/providers/auth-provider';
 
 const TABS: { key: HrTab; label: string; title: string }[] = [
   { key: 'dashboard', label: 'Нүүр', title: 'Хянах самбар' },
-  { key: 'users', label: 'Ажилчид', title: 'Ажилчид' },
+  { key: 'users', label: 'Ажилтнууд', title: 'Ажилтнууд' },
   { key: 'departments', label: 'Алба', title: 'Алба / хэлтэс' },
   { key: 'profile', label: 'Профайл', title: 'Миний профайл' },
 ];
